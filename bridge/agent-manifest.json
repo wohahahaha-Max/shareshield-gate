@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "shareshield_gate"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

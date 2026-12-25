@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "shareshield_gate",
+      "front_man": "gatekeeper",
+      "aliases": [
+        "shareshield_gate",
+        "gatekeeper"
+      ],
+      "url": "shareshield_gate"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
