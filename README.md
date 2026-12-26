@@ -32,9 +32,14 @@ agent graph in the visitor's browser with the visitor's own model key (BYOK);
 without a key it falls back to a mock router for demonstration. Use a
 low-limit key: BYOK keys are stored in browser local storage.
 
-This page loads no third-party scripts. Screenshot OCR is being wired next
-with a self-hosted engine (no CDN), so a visitor's key never shares an origin
-with third-party code; images are never uploaded either way.
+This page loads no third-party scripts. Screenshot OCR runs on the visitor's
+device with a self-hosted engine in `ocr/` (tesseract.js 5.1.1, LSTM-only
+core, eng+chi_sim `best_int` language data — the same engine and languages
+ShareShield was evaluated with; Apache 2.0, see the license files in `ocr/`).
+No CDN is involved, so a visitor's key never shares an origin with
+third-party code, and images are never uploaded. First scan downloads the
+engine and language files from this site (~8.5MB), then the browser caches
+them. Only entity types and counts from the OCR text reach the agents.
 
 ## Honest limits
 
@@ -52,3 +57,4 @@ post-redaction verification and (planned) consent-gated cross-site calls.
 - `links.json`, `agent-mcp.json`, `.well-known/` — linking and MCP declarations (static bundle: no public MCP facade)
 - `bridge/` — cross-site action bridge (shares no actions yet)
 - `runtime/` — vendored official runtime, unmodified
+- `ocr/` — self-hosted tesseract.js engine, worker, LSTM core and eng/chi_sim language data

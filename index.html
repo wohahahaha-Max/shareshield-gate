@@ -17,13 +17,19 @@ pre{background:#111;color:#d1fae5;padding:1rem;overflow:auto}
 <h1>ShareShield Gate</h1>
 <p>Nothing leaves your browser unchecked. Detection runs in local page code; agents only see redacted metadata (types &amp; counts) — never pixels, never plaintext secrets.</p>
 
-<h2>1. Local scan (demo)</h2>
-<p class="warn">Demo only: paste fictional text. Do not paste real secrets, and never paste a secret into the chat below either. Screenshot OCR (self-hosted engine, image never uploaded) is the next step; this page loads no third-party scripts.</p>
+<h2>1. Local scan</h2>
+<p class="warn">Your screenshot is read on this device by a self-hosted OCR engine (first scan downloads ~8.5MB of engine + language files from this site, then cached). The image and its text are never uploaded, and this page loads no third-party scripts. Never paste a secret into the chat below either.</p>
+<p><input type="file" id="shot" accept="image/*">
+<button id="scan-shot" disabled>Scan screenshot locally</button></p>
+<p><img id="shot-preview" alt="Your screenshot, shown only in this browser" style="max-width:100%;display:none"></p>
+<p id="ocr-status" role="status"></p>
+<details><summary>Or scan fictional text instead</summary>
 <textarea id="input" placeholder="Fictional example: call 13800000000, mail a@example.com"></textarea>
+<p><button id="scan">Scan text locally</button></p>
+</details>
 <p><label>Audience <select id="audience">
 <option>public forum</option><option>external vendor</option><option>internal colleague</option>
-</select></label>
-<button id="scan">Scan locally</button></p>
+</select></label></p>
 <pre id="summary">No scan yet.</pre>
 
 <section id="assistant" aria-labelledby="assistant-heading">
@@ -46,12 +52,68 @@ pre{background:#111;color:#d1fae5;padding:1rem;overflow:auto}
 <p>Automatic recall was 85/90 (94.4%) on a synthetic test set, 85% including addresses — always eyeball the result before sharing. Export always needs your explicit confirmation.</p>
 
 <script>
-const patterns=[["phone",/1[3-9]\d{9}/g],["email",/[\w.+-]+@[\w-]+\.[\w.]+/g],["secret_key",/\b(sk|api[_-]?key|token)[-_A-Za-z0-9]{8,}/gi],["id_number",/\b\d{17}[\dXx]\b/g],["card_number",/\b\d{16,19}\b/g],["order_number",/\b(order|订单)[:#\s]*[A-Za-z0-9-]{6,}/gi]];
-document.getElementById('scan').onclick=()=>{
- const text=document.getElementById('input').value,found={};
- for(const [type,re] of patterns){const m=text.match(re);if(m)found[type]=m.length;}
+const patterns=[["phone",/1[3-9][\s-]?\d{4}[\s-]?\d{4}/g],["email",/[\w.+-]+@[\w-]+\.[\w.]+/g],["secret_key",/\b(sk|api[_-]?key|token)[-_A-Za-z0-9]{8,}/gi],["id_number",/\b\d{6}[\s-]?\d{8}[\s-]?\d{3}[\dXx]\b/g],["card_number",/\b(?:\d{4}[\s-]){3}\d{4}\b|\b\d{16,19}\b/g],["order_number",/\b(order|订单)[:#\s]*[A-Za-z0-9-]{6,}/gi]];
+function publishSummary(found){
  window.__scanSummary={audience:document.getElementById('audience').value,found,total:Object.values(found).reduce((a,b)=>a+b,0),note:"metadata only; values discarded"};
  document.getElementById('summary').textContent=JSON.stringify(window.__scanSummary,null,2);
+}
+function countPatterns(text){
+ const found={};
+ for(const [type,re] of patterns){re.lastIndex=0;const m=text.match(re);if(m)found[type]=m.length;}
+ return found;
+}
+document.getElementById('scan').onclick=()=>{
+ publishSummary(countPatterns(document.getElementById('input').value));
+};
+
+// Screenshot OCR: engine, worker, core and language data are all served from
+// this site's own ocr/ directory (tesseract.js 5.1.1, eng+chi_sim best_int).
+// Nothing is fetched from a CDN and the image never leaves the device; only
+// the type/count summary above is exposed to the agents.
+const shotEl=document.getElementById('shot'),scanShotBtn=document.getElementById('scan-shot');
+const ocrStatus=document.getElementById('ocr-status'),preview=document.getElementById('shot-preview');
+let shotFile=null,ocrWorker=null;
+shotEl.onchange=()=>{
+ shotFile=shotEl.files[0]||null;
+ scanShotBtn.disabled=!shotFile;
+ if(shotFile){preview.src=URL.createObjectURL(shotFile);preview.style.display='block';}
+};
+function loadScript(src){
+ return new Promise((resolve,reject)=>{
+  const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=reject;
+  document.head.appendChild(s);
+ });
+}
+scanShotBtn.onclick=async()=>{
+ if(!shotFile)return;
+ scanShotBtn.disabled=true;
+ try{
+  const base=new URL('ocr/',location.href).href;
+  if(!window.Tesseract){
+   ocrStatus.textContent='Loading the self-hosted OCR engine from this site…';
+   await loadScript(base+'tesseract.min.js');
+  }
+  if(!ocrWorker){
+   ocrWorker=await Tesseract.createWorker('eng+chi_sim',Tesseract.OEM.LSTM_ONLY,{
+    workerPath:base+'worker.min.js',
+    corePath:base+'core',
+    langPath:base+'lang',
+    gzip:false,
+    logger:m=>{
+     if(m.status==='recognizing text')ocrStatus.textContent='Reading your screenshot on this device… '+Math.round((m.progress||0)*100)+'%';
+     else if(/loading|initializ/.test(m.status))ocrStatus.textContent='Loading OCR ('+m.status+')… '+Math.round((m.progress||0)*100)+'%';
+    },
+   });
+  }
+  ocrStatus.textContent='Reading your screenshot on this device…';
+  const {data}=await ocrWorker.recognize(shotFile);
+  publishSummary(countPatterns(data.text||''));
+  ocrStatus.textContent='Scan done. Only the types and counts below can reach the agents — the screenshot and its text stay here. Eyeball the image yourself before sharing.';
+ }catch(err){
+  ocrStatus.textContent='OCR failed ('+(err&&err.message||err)+'). The text scan above still works.';
+ }finally{
+  scanShotBtn.disabled=!shotFile;
+ }
 };
 </script>
 </body>
