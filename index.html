@@ -8,7 +8,13 @@
 <style>
 /* Design tokens: spacing scale 4/8/12/16/24/32/48/64 (big-company design
    manuals), one type scale, motion replicated from UI motion libraries
-   (aurora background, shimmer title 扫光, blur-fade 模糊浮现, count-up 数字滚动)
+   (aurora background, shimmer title 扫光, blur-fade 模糊浮现, count-up 数字滚动);
+   reference picks from the 11 design sites in 方法库: godly.website (premium
+   hierarchy/whitespace), landdding.com (hero->proof->flow), cta.gallery
+   (one clear primary CTA), neaticons.com (line icons, no emoji),
+   shotreel.app (framed screenshot preview), motionin.design (restrained motion).
+   Not used: modulify templates / wonderlist / theinternetdesigns (generic
+   template feel), wedoflow (flow already covered by the 4-step progress).
    in native CSS/JS — no component library installed, zero third-party scripts. */
 :root{
  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;
@@ -26,8 +32,8 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC
   radial-gradient(38% 32% at 18% 22%,rgba(56,225,198,.5),transparent 70%),
   radial-gradient(34% 30% at 82% 16%,rgba(122,167,255,.55),transparent 70%),
   radial-gradient(40% 36% at 62% 88%,rgba(167,139,250,.42),transparent 70%);
- animation:drift 18s ease-in-out infinite alternate}
-@keyframes drift{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.06)}}
+ animation:drift 24s ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate3d(-3%,-2%,0) scale(1)}50%{transform:translate3d(3%,2%,0) scale(1.08) rotate(2deg)}100%{transform:translate3d(-1%,3%,0) scale(1.03) rotate(-1deg)}}
 .wrap{max-width:var(--maxw);margin:0 auto;padding:var(--s7) var(--s4) var(--s8)}
 @keyframes blurFade{from{opacity:0;filter:blur(10px);transform:translateY(12px)}to{opacity:1;filter:blur(0);transform:none}}
 .rise{animation:blurFade .7s ease both}.rise2{animation:blurFade .7s .12s ease both}.rise3{animation:blurFade .7s .24s ease both}
@@ -49,7 +55,7 @@ h1{font-size:clamp(var(--t-xl),6vw,var(--t-2xl));line-height:1.15;margin:0 0 var
 .progress button[aria-current="step"]{border-color:var(--accent);color:var(--text);box-shadow:0 0 0 1px var(--accent),0 12px 32px rgba(56,225,198,.12)}
 .progress button.done b::after{content:" ✓";color:var(--accent)}
 .panel{display:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;
- padding:var(--s6);backdrop-filter:blur(16px);box-shadow:0 24px 64px rgba(0,0,0,.35)}
+ padding:var(--s6);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 30px 90px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
 .panel.active{display:block;animation:blurFade .45s ease both}
 .panel h2{margin:0 0 var(--s2);font-size:var(--t-xl)}
 .panel .sub{color:var(--muted);margin:0 0 var(--s5);max-width:64ch}
@@ -60,17 +66,19 @@ h1{font-size:clamp(var(--t-xl),6vw,var(--t-2xl));line-height:1.15;margin:0 0 var
 .templates{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:var(--s3);margin:0 0 var(--s5)}
 .template{text-align:left;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:var(--r);
  padding:var(--s4);cursor:pointer;font:inherit;transition:transform .2s,border-color .2s,box-shadow .2s}
-.template:hover{transform:translateY(-3px);border-color:rgba(56,225,198,.55)}
+.template{position:relative;overflow:hidden}.template:hover{transform:translateY(-4px);border-color:rgba(56,225,198,.45);box-shadow:0 12px 32px rgba(0,0,0,.3),0 0 0 1px rgba(56,225,198,.2)}
+.template[aria-pressed="true"]::after{content:"✓";position:absolute;top:var(--s3);right:var(--s3);width:22px;height:22px;border-radius:50%;background:var(--accent);color:#04121a;font-size:13px;font-weight:800;display:grid;place-items:center}
 .template[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 16px 36px rgba(56,225,198,.14);transform:translateY(-2px)}
-.template .icon{font-size:var(--t-lg);display:block;margin-bottom:var(--s2)}
+.template .icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(56,225,198,.1);border:1px solid rgba(56,225,198,.25);color:var(--accent);margin-bottom:var(--s3)}
+.template .icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .template b{display:block;margin-bottom:var(--s1)}
 .template span{color:var(--muted);font-size:var(--t-sm);display:block}
 .template .strict{margin-top:var(--s3);font-size:var(--t-xs);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 /* scan */
 .drop{border:1.5px dashed rgba(56,225,198,.45);border-radius:var(--r);padding:var(--s6);text-align:center;background:rgba(56,225,198,.04);margin-bottom:var(--s4)}
-.drop.drag{border-color:var(--accent);background:rgba(56,225,198,.1)}
+.drop{transition:all .3s cubic-bezier(.16,1,.3,1)}.drop.drag{border-color:var(--accent);background:rgba(56,225,198,.08);transform:scale(1.01)}
 .drop p{color:var(--muted);margin:var(--s2) 0 var(--s4)}
-#shot-preview{max-width:100%;border-radius:12px;border:1px solid var(--border);margin:var(--s4) auto;display:none}
+#shot-preview{max-width:min(100%,520px);border-radius:14px;border:1px solid var(--border);margin:var(--s4) auto;display:none;box-shadow:0 24px 56px rgba(0,0,0,.45),0 0 0 6px rgba(255,255,255,.04)}
 textarea{width:100%;min-height:110px;background:rgba(2,6,23,.65);color:var(--text);border:1px solid var(--border);
  border-radius:12px;padding:var(--s3);font:inherit}
 details{margin-top:var(--s4);color:var(--muted)} summary{cursor:pointer;color:var(--text);padding:var(--s2) 0}
@@ -82,11 +90,16 @@ pre{background:rgba(2,6,23,.75);color:#a7f3d0;border:1px solid var(--border);bor
 .chip b{color:var(--danger)}
 /* nav + buttons */
 .nav{display:flex;justify-content:space-between;gap:var(--s3);margin-top:var(--s5);flex-wrap:wrap}
-.btn{background:linear-gradient(100deg,var(--accent),var(--accent2));color:#04121a;border:0;border-radius:12px;
- padding:var(--s3) var(--s5);font:inherit;font-weight:700;cursor:pointer;transition:transform .15s,opacity .15s}
-.btn:hover:not(:disabled){transform:translateY(-2px)} .btn:disabled{opacity:.45;cursor:not-allowed}
+.btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04121a;border:0;border-radius:14px;
+ padding:var(--s3) var(--s5);font:inherit;font-weight:700;cursor:pointer;transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s,opacity .2s;box-shadow:0 4px 20px rgba(56,225,198,.25)}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 28px rgba(56,225,198,.4)}
+.btn:active:not(:disabled){transform:translateY(0);box-shadow:0 2px 10px rgba(56,225,198,.2)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px} .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
 .btn.small{padding:var(--s2) var(--s4);font-size:var(--t-sm)}
+.badge{display:inline-flex;gap:var(--s2);align-items:center;border:1px solid rgba(56,225,198,.35);background:rgba(56,225,198,.08);color:var(--accent);border-radius:999px;padding:var(--s1) var(--s3);font-size:var(--t-sm);margin:0 0 var(--s4)}
+.trust{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);color:var(--muted);font-size:var(--t-sm);margin:calc(-1*var(--s4)) 0 var(--s6)}
+.trust span::before{content:"✓ ";color:var(--accent);font-weight:800}
 footer{color:var(--muted);font-size:var(--t-sm);margin-top:var(--s6);max-width:68ch}
 #assistant-status{color:var(--accent)}
 .assistant-tools{display:grid;gap:var(--s3)}
@@ -99,7 +112,7 @@ footer{color:var(--muted);font-size:var(--t-sm);margin-top:var(--s6);max-width:6
 <body>
 <div class="aurora" aria-hidden="true"></div>
 <main class="wrap">
- <p class="eyebrow rise">Pre-send privacy checkpoint</p>
+ <p class="badge rise">● Local-first · zero-upload · 4 agents</p>
  <h1 class="rise2"><span class="shimmer">ShareShield Gate</span><br>Nothing leaves your browser unchecked.</h1>
  <p class="lede rise3">Scan a screenshot on this device, pick who will receive it, then let four agents review only redacted metadata — types &amp; counts, never pixels, never plaintext secrets.</p>
  <div class="stats rise3" aria-label="Honest evaluation numbers">
@@ -107,6 +120,7 @@ footer{color:var(--muted);font-size:var(--t-sm);margin-top:var(--s6);max-width:6
   <div class="stat"><b><span data-count="85">0</span>%</b><span>recall including addresses</span></div>
   <div class="stat"><b>0</b><span>uploads of your screenshot</span></div>
  </div>
+ <p class="trust rise3"><span>Screenshot never uploads</span><span>Agents see counts only</span><span>No third-party scripts</span><span>Export needs your OK</span></p>
 
  <nav class="progress" aria-label="Steps">
   <button type="button" data-goto="1" aria-current="step"><b>1 · Choose scenario</b>Who receives it?</button>
@@ -126,16 +140,16 @@ footer{color:var(--muted);font-size:var(--t-sm);margin-top:var(--s6);max-width:6
   </div>
   <div class="templates" role="group" aria-label="Choose a scenario template">
    <button type="button" class="template" data-audience="public forum" data-name="Public post" aria-pressed="true">
-    <span class="icon">🌐</span><b>Public post</b><span>Forum, blog, issue tracker — anyone can save it forever.</span><span class="strict">Strictest</span></button>
+    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></span><b>Public post</b><span>Forum, blog, issue tracker — anyone can save it forever.</span><span class="strict">Strictest</span></button>
    <button type="button" class="template" data-audience="public forum" data-name="Social share" aria-pressed="false">
-    <span class="icon">📱</span><b>Social share</b><span>Moments, X, group chats that leak. Treat as public.</span><span class="strict">Strictest</span></button>
+    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><b>Social share</b><span>Moments, X, group chats that leak. Treat as public.</span><span class="strict">Strictest</span></button>
    <button type="button" class="template" data-audience="external vendor" data-name="External vendor" aria-pressed="false">
-    <span class="icon">🏢</span><b>External vendor</b><span>Support ticket or supplier — outside your org, some trust.</span><span class="strict">Strict</span></button>
+    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M2.5 21h19M8 7h2m-2 4h2m-2 4h2m4-8h.01M16 11h.01M16 15h.01"/></svg></span><b>External vendor</b><span>Support ticket or supplier — outside your org, some trust.</span><span class="strict">Strict</span></button>
    <button type="button" class="template" data-audience="internal colleague" data-name="Internal colleague" aria-pressed="false">
-    <span class="icon">🤝</span><b>Internal colleague</b><span>Teammate on work tools — still hide secrets &amp; credentials.</span><span class="strict">Standard</span></button>
+    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.2 2.7-5 5.5-5s4.9 1.8 5.5 5M16 5.4a3.2 3.2 0 0 1 0 5.9M17.8 15.3c1.5.7 2.4 2.2 2.7 4.7"/></svg></span><b>Internal colleague</b><span>Teammate on work tools — still hide secrets &amp; credentials.</span><span class="strict">Standard</span></button>
   </div>
   <p class="sub" id="scenario-note" role="status">Selected: Public post (strictest). Hide every identifier.</p>
-  <div class="nav"><span></span><button type="button" class="btn" data-next="2">Next: scan locally →</button></div>
+  <div class="nav"><span></span><button type="button" class="btn" data-next="2">Scan my screenshot locally →</button></div>
  </section>
 
  <!-- Step 2: local scan -->
@@ -146,7 +160,7 @@ footer{color:var(--muted);font-size:var(--t-sm);margin-top:var(--s6);max-width:6
    <strong>Drop a screenshot here, or choose a file</strong>
    <p>PNG / JPG from your device — preview stays in this browser.</p>
    <input type="file" id="shot" accept="image/*">
-   <p><button type="button" class="btn" id="scan-shot" disabled>Scan screenshot locally</button></p>
+   <p><button type="button" class="btn" id="scan-shot" disabled>Scan this screenshot on my device</button></p>
    <img id="shot-preview" alt="Your screenshot, shown only in this browser">
   </div>
   <p id="ocr-status" role="status"></p>
@@ -156,7 +170,7 @@ footer{color:var(--muted);font-size:var(--t-sm);margin-top:var(--s6);max-width:6
    <button type="button" class="btn small" id="scan">Scan text locally</button></p>
   </details>
   <div class="nav"><button type="button" class="btn ghost" data-next="1">← Scenario</button>
-  <button type="button" class="btn" data-next="3">Next: review summary →</button></div>
+  <button type="button" class="btn" data-next="3">Review what agents see →</button></div>
  </section>
 
  <!-- Step 3: review -->
@@ -169,7 +183,7 @@ footer{color:var(--muted);font-size:var(--t-sm);margin-top:var(--s6);max-width:6
   </select></label>
   <pre id="summary">No scan yet.</pre>
   <div class="nav"><button type="button" class="btn ghost" data-next="2">← Scan again</button>
-  <button type="button" class="btn" data-next="4">Next: ask the Gatekeeper →</button></div>
+  <button type="button" class="btn" data-next="4">Ask the Gatekeeper →</button></div>
  </section>
 
  <!-- Step 4: agents -->
@@ -181,7 +195,7 @@ footer{color:var(--muted);font-size:var(--t-sm);margin-top:var(--s6);max-width:6
    <div data-ns-slot="header"></div>
    <div class="assistant-tools">
     <div data-ns-slot="agents"></div>
-    <details class="assistant-settings"><summary>⚙ AI model settings</summary><div data-ns-slot="settings"></div></details>
+    <details class="assistant-settings"><summary>AI model settings</summary><div data-ns-slot="settings"></div></details>
    </div>
    <div data-ns-slot="chat"></div>
   </div>
