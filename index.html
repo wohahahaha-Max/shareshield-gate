@@ -4,66 +4,240 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ShareShield Gate — Nothing leaves your browser unchecked</title>
+<meta name="description" content="A pre-send privacy checkpoint: scan a screenshot locally, then let four agents review only redacted metadata.">
 <style>
-body{font-family:system-ui;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.5}
-textarea{width:100%;min-height:110px}
-button{padding:.5rem 1rem}
-pre{background:#111;color:#d1fae5;padding:1rem;overflow:auto}
-.warn{color:#b45309}
+/* Design tokens: spacing scale 4/8/12/16/24/32/48/64 (big-company design
+   manuals), one type scale, motion replicated from UI motion libraries
+   (aurora background, shimmer title 扫光, blur-fade 模糊浮现, count-up 数字滚动)
+   in native CSS/JS — no component library installed, zero third-party scripts. */
+:root{
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;
+ --t-xs:12px;--t-sm:14px;--t-base:16px;--t-lg:20px;--t-xl:28px;--t-2xl:40px;
+ --bg:#070b16;--surface:rgba(15,23,42,.72);--surface2:rgba(30,41,59,.55);
+ --border:rgba(148,197,255,.16);--text:#e6eefc;--muted:#9db2d0;--accent:#38e1c6;--accent2:#7aa7ff;--warn:#fbbf24;--danger:#fb7185;
+ --r:16px;--maxw:880px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+ background:var(--bg);color:var(--text);font-size:var(--t-base);line-height:1.6;min-height:100vh;overflow-x:hidden}
+.aurora{position:fixed;inset:-20%;z-index:-1;filter:blur(70px);opacity:.55;pointer-events:none;
+ background:
+  radial-gradient(38% 32% at 18% 22%,rgba(56,225,198,.5),transparent 70%),
+  radial-gradient(34% 30% at 82% 16%,rgba(122,167,255,.55),transparent 70%),
+  radial-gradient(40% 36% at 62% 88%,rgba(167,139,250,.42),transparent 70%);
+ animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.06)}}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:var(--s7) var(--s4) var(--s8)}
+@keyframes blurFade{from{opacity:0;filter:blur(10px);transform:translateY(12px)}to{opacity:1;filter:blur(0);transform:none}}
+.rise{animation:blurFade .7s ease both}.rise2{animation:blurFade .7s .12s ease both}.rise3{animation:blurFade .7s .24s ease both}
+.eyebrow{font-size:var(--t-xs);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin:0 0 var(--s3)}
+h1{font-size:clamp(var(--t-xl),6vw,var(--t-2xl));line-height:1.15;margin:0 0 var(--s4);font-weight:800}
+.shimmer{background:linear-gradient(100deg,var(--text) 30%,var(--accent) 48%,var(--accent2) 55%,var(--text) 72%);
+ background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sweep 3.6s ease-in-out infinite}
+@keyframes sweep{0%{background-position:120% 0}55%,100%{background-position:-80% 0}}
+.lede{color:var(--muted);font-size:var(--t-lg);max-width:62ch;margin:0 0 var(--s5)}
+.stats{display:flex;flex-wrap:wrap;gap:var(--s3);margin:0 0 var(--s6)}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:var(--s3) var(--s4);backdrop-filter:blur(14px)}
+.stat b{display:block;font-size:var(--t-lg);color:var(--accent)}
+.stat span{font-size:var(--t-sm);color:var(--muted)}
+/* progress */
+.progress{display:flex;gap:var(--s2);margin:0 0 var(--s5);flex-wrap:wrap}
+.progress button{flex:1 1 140px;text-align:left;background:var(--surface2);color:var(--muted);border:1px solid var(--border);
+ border-radius:12px;padding:var(--s3);cursor:pointer;font:inherit;font-size:var(--t-sm);transition:.25s}
+.progress button b{display:block;color:var(--text);font-size:var(--t-base)}
+.progress button[aria-current="step"]{border-color:var(--accent);color:var(--text);box-shadow:0 0 0 1px var(--accent),0 12px 32px rgba(56,225,198,.12)}
+.progress button.done b::after{content:" ✓";color:var(--accent)}
+.panel{display:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;
+ padding:var(--s6);backdrop-filter:blur(16px);box-shadow:0 24px 64px rgba(0,0,0,.35)}
+.panel.active{display:block;animation:blurFade .45s ease both}
+.panel h2{margin:0 0 var(--s2);font-size:var(--t-xl)}
+.panel .sub{color:var(--muted);margin:0 0 var(--s5);max-width:64ch}
+.guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:var(--s3);margin:0 0 var(--s5)}
+.guide div{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:var(--s4)}
+.guide b{color:var(--accent)} .guide p{margin:var(--s2) 0 0;color:var(--muted);font-size:var(--t-sm)}
+/* scenario / template picker */
+.templates{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:var(--s3);margin:0 0 var(--s5)}
+.template{text-align:left;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:var(--r);
+ padding:var(--s4);cursor:pointer;font:inherit;transition:transform .2s,border-color .2s,box-shadow .2s}
+.template:hover{transform:translateY(-3px);border-color:rgba(56,225,198,.55)}
+.template[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 16px 36px rgba(56,225,198,.14);transform:translateY(-2px)}
+.template .icon{font-size:var(--t-lg);display:block;margin-bottom:var(--s2)}
+.template b{display:block;margin-bottom:var(--s1)}
+.template span{color:var(--muted);font-size:var(--t-sm);display:block}
+.template .strict{margin-top:var(--s3);font-size:var(--t-xs);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+/* scan */
+.drop{border:1.5px dashed rgba(56,225,198,.45);border-radius:var(--r);padding:var(--s6);text-align:center;background:rgba(56,225,198,.04);margin-bottom:var(--s4)}
+.drop.drag{border-color:var(--accent);background:rgba(56,225,198,.1)}
+.drop p{color:var(--muted);margin:var(--s2) 0 var(--s4)}
+#shot-preview{max-width:100%;border-radius:12px;border:1px solid var(--border);margin:var(--s4) auto;display:none}
+textarea{width:100%;min-height:110px;background:rgba(2,6,23,.65);color:var(--text);border:1px solid var(--border);
+ border-radius:12px;padding:var(--s3);font:inherit}
+details{margin-top:var(--s4);color:var(--muted)} summary{cursor:pointer;color:var(--text);padding:var(--s2) 0}
+.warn{color:var(--warn);font-size:var(--t-sm)}
+#ocr-status{color:var(--accent);min-height:1.6em}
+pre{background:rgba(2,6,23,.75);color:#a7f3d0;border:1px solid var(--border);border-radius:12px;padding:var(--s4);overflow:auto;font-size:var(--t-sm)}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0 0 var(--s4)}
+.chip{border:1px solid var(--border);background:var(--surface2);border-radius:999px;padding:var(--s1) var(--s3);font-size:var(--t-sm)}
+.chip b{color:var(--danger)}
+/* nav + buttons */
+.nav{display:flex;justify-content:space-between;gap:var(--s3);margin-top:var(--s5);flex-wrap:wrap}
+.btn{background:linear-gradient(100deg,var(--accent),var(--accent2));color:#04121a;border:0;border-radius:12px;
+ padding:var(--s3) var(--s5);font:inherit;font-weight:700;cursor:pointer;transition:transform .15s,opacity .15s}
+.btn:hover:not(:disabled){transform:translateY(-2px)} .btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn.small{padding:var(--s2) var(--s4);font-size:var(--t-sm)}
+footer{color:var(--muted);font-size:var(--t-sm);margin-top:var(--s6);max-width:68ch}
+#assistant-status{color:var(--accent)}
+.assistant-tools{display:grid;gap:var(--s3)}
+#agent-app{background:rgba(2,6,23,.45);border:1px solid var(--border);border-radius:var(--r);padding:var(--s4)}
+@media(max-width:560px){.panel{padding:var(--s5) var(--s4)}.wrap{padding-top:var(--s6)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script type="module" src="site.js"></script>
 </head>
 <body>
-<h1>ShareShield Gate</h1>
-<p>Nothing leaves your browser unchecked. Detection runs in local page code; agents only see redacted metadata (types &amp; counts) — never pixels, never plaintext secrets.</p>
+<div class="aurora" aria-hidden="true"></div>
+<main class="wrap">
+ <p class="eyebrow rise">Pre-send privacy checkpoint</p>
+ <h1 class="rise2"><span class="shimmer">ShareShield Gate</span><br>Nothing leaves your browser unchecked.</h1>
+ <p class="lede rise3">Scan a screenshot on this device, pick who will receive it, then let four agents review only redacted metadata — types &amp; counts, never pixels, never plaintext secrets.</p>
+ <div class="stats rise3" aria-label="Honest evaluation numbers">
+  <div class="stat"><b><span data-count="94.4">0</span>%</b><span>supported-class recall (85/90)</span></div>
+  <div class="stat"><b><span data-count="85">0</span>%</b><span>recall including addresses</span></div>
+  <div class="stat"><b>0</b><span>uploads of your screenshot</span></div>
+ </div>
 
-<h2>1. Local scan</h2>
-<p class="warn">Your screenshot is read on this device by a self-hosted OCR engine (first scan downloads ~8.5MB of engine + language files from this site, then cached). The image and its text are never uploaded, and this page loads no third-party scripts. Never paste a secret into the chat below either.</p>
-<p><input type="file" id="shot" accept="image/*">
-<button id="scan-shot" disabled>Scan screenshot locally</button></p>
-<p><img id="shot-preview" alt="Your screenshot, shown only in this browser" style="max-width:100%;display:none"></p>
-<p id="ocr-status" role="status"></p>
-<details><summary>Or scan fictional text instead</summary>
-<textarea id="input" placeholder="Fictional example: call 13800000000, mail a@example.com"></textarea>
-<p><button id="scan">Scan text locally</button></p>
-</details>
-<p><label>Audience <select id="audience">
-<option>public forum</option><option>external vendor</option><option>internal colleague</option>
-</select></label></p>
-<pre id="summary">No scan yet.</pre>
+ <nav class="progress" aria-label="Steps">
+  <button type="button" data-goto="1" aria-current="step"><b>1 · Choose scenario</b>Who receives it?</button>
+  <button type="button" data-goto="2"><b>2 · Local scan</b>Screenshot stays here</button>
+  <button type="button" data-goto="3"><b>3 · Review summary</b>Metadata only</button>
+  <button type="button" data-goto="4"><b>4 · Ask Gatekeeper</b>Four agents check</button>
+ </nav>
 
-<section id="assistant" aria-labelledby="assistant-heading">
-<h2 id="assistant-heading">2. Ask the Gatekeeper</h2>
-<p>Four agents (Gatekeeper, Policy, Verifier, Remediation) review the redacted summary from step 1. Your messages and that metadata go to the LLM provider you choose in the settings; the screenshot and its text never do. Use a low-limit API key: it is stored in this browser's local storage.</p>
-<p id="assistant-status" role="status">Connecting the Gatekeeper… If this message stays, it could not load. The local scan still works.</p>
-<div id="agent-app">
-  <div data-ns-slot="header"></div>
-  <div class="assistant-tools">
-    <div data-ns-slot="agents"></div>
-    <details class="assistant-settings">
-      <summary>⚙ AI model settings</summary>
-      <div data-ns-slot="settings"></div>
-    </details>
+ <!-- Step 1: onboarding + scenario/template picker -->
+ <section class="panel active" data-step="1" aria-labelledby="s1h">
+  <h2 id="s1h">Start here — 30-second guide</h2>
+  <p class="sub">The same screenshot is safe for a colleague and dangerous on a public forum. Pick the scenario first; the Policy agent judges against that audience.</p>
+  <div class="guide">
+   <div><b>① Pick a scenario</b><p>Templates below differ in strictness — public is strictest.</p></div>
+   <div><b>② Scan locally</b><p>Self-hosted OCR reads the image on this device. Nothing uploads.</p></div>
+   <div><b>③ Agents see counts</b><p>Only e.g. “phone: 1” reaches the agents. Values are discarded.</p></div>
   </div>
-  <div data-ns-slot="chat"></div>
-</div>
-</section>
+  <div class="templates" role="group" aria-label="Choose a scenario template">
+   <button type="button" class="template" data-audience="public forum" data-name="Public post" aria-pressed="true">
+    <span class="icon">🌐</span><b>Public post</b><span>Forum, blog, issue tracker — anyone can save it forever.</span><span class="strict">Strictest</span></button>
+   <button type="button" class="template" data-audience="public forum" data-name="Social share" aria-pressed="false">
+    <span class="icon">📱</span><b>Social share</b><span>Moments, X, group chats that leak. Treat as public.</span><span class="strict">Strictest</span></button>
+   <button type="button" class="template" data-audience="external vendor" data-name="External vendor" aria-pressed="false">
+    <span class="icon">🏢</span><b>External vendor</b><span>Support ticket or supplier — outside your org, some trust.</span><span class="strict">Strict</span></button>
+   <button type="button" class="template" data-audience="internal colleague" data-name="Internal colleague" aria-pressed="false">
+    <span class="icon">🤝</span><b>Internal colleague</b><span>Teammate on work tools — still hide secrets &amp; credentials.</span><span class="strict">Standard</span></button>
+  </div>
+  <p class="sub" id="scenario-note" role="status">Selected: Public post (strictest). Hide every identifier.</p>
+  <div class="nav"><span></span><button type="button" class="btn" data-next="2">Next: scan locally →</button></div>
+ </section>
 
-<p>Automatic recall was 85/90 (94.4%) on a synthetic test set, 85% including addresses — always eyeball the result before sharing. Export always needs your explicit confirmation.</p>
+ <!-- Step 2: local scan -->
+ <section class="panel" data-step="2" aria-labelledby="s2h">
+  <h2 id="s2h">Scan on this device</h2>
+  <p class="sub warn">Your screenshot is read here by a self-hosted OCR engine (first scan downloads ~8.5MB from this site, then cached). The image and its text are never uploaded, and this page loads no third-party scripts. Never paste a secret into the chat either.</p>
+  <div class="drop" id="drop">
+   <strong>Drop a screenshot here, or choose a file</strong>
+   <p>PNG / JPG from your device — preview stays in this browser.</p>
+   <input type="file" id="shot" accept="image/*">
+   <p><button type="button" class="btn" id="scan-shot" disabled>Scan screenshot locally</button></p>
+   <img id="shot-preview" alt="Your screenshot, shown only in this browser">
+  </div>
+  <p id="ocr-status" role="status"></p>
+  <details><summary>No screenshot handy? Scan fictional text instead</summary>
+   <textarea id="input" placeholder="Fictional example: call 13800000000, mail a@example.com"></textarea>
+   <p><button type="button" class="btn ghost small" id="fill-example">Fill a fictional example</button>
+   <button type="button" class="btn small" id="scan">Scan text locally</button></p>
+  </details>
+  <div class="nav"><button type="button" class="btn ghost" data-next="1">← Scenario</button>
+  <button type="button" class="btn" data-next="3">Next: review summary →</button></div>
+ </section>
+
+ <!-- Step 3: review -->
+ <section class="panel" data-step="3" aria-labelledby="s3h">
+  <h2 id="s3h">What the agents will see</h2>
+  <p class="sub">Only entity types and counts, plus your scenario. If this list surprises you, that is the Gate doing its job — eyeball the image yourself before sharing.</p>
+  <div class="chips" id="chips"><span class="chip">No scan yet — go back to step 2</span></div>
+  <label hidden>Audience <select id="audience">
+   <option>public forum</option><option>external vendor</option><option>internal colleague</option>
+  </select></label>
+  <pre id="summary">No scan yet.</pre>
+  <div class="nav"><button type="button" class="btn ghost" data-next="2">← Scan again</button>
+  <button type="button" class="btn" data-next="4">Next: ask the Gatekeeper →</button></div>
+ </section>
+
+ <!-- Step 4: agents -->
+ <section class="panel" data-step="4" id="assistant" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">Ask the Gatekeeper</h2>
+  <p class="sub">Four agents (Gatekeeper, Policy, Verifier, Remediation) review the redacted summary. Your messages and that metadata go to the LLM provider you choose; the screenshot and its text never do. Use a low-limit API key: it is stored in this browser's local storage. Currently a mock model answers until you add your own key.</p>
+  <p id="assistant-status" role="status">Connecting the Gatekeeper… If this message stays, it could not load. The local scan still works.</p>
+  <div id="agent-app">
+   <div data-ns-slot="header"></div>
+   <div class="assistant-tools">
+    <div data-ns-slot="agents"></div>
+    <details class="assistant-settings"><summary>⚙ AI model settings</summary><div data-ns-slot="settings"></div></details>
+   </div>
+   <div data-ns-slot="chat"></div>
+  </div>
+  <div class="nav"><button type="button" class="btn ghost" data-next="3">← Summary</button><span></span></div>
+ </section>
+
+ <footer>Automatic recall was 85/90 (94.4%) on a synthetic test set, 85% including addresses — always eyeball the result before sharing. Export always needs your explicit confirmation.</footer>
+</main>
 
 <script>
+// --- multi-step navigation (one panel at a time) ---
+const panels=[...document.querySelectorAll('.panel')],tabs=[...document.querySelectorAll('[data-goto]')];
+function goStep(n){
+ panels.forEach(p=>p.classList.toggle('active',+p.dataset.step===n));
+ tabs.forEach(t=>{const s=+t.dataset.goto;t.toggleAttribute('aria-current',s===n);if(s===n)t.setAttribute('aria-current','step');t.classList.toggle('done',s<n);});
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>goStep(+b.dataset.next));
+tabs.forEach(t=>t.onclick=()=>goStep(+t.dataset.goto));
+
+// --- scenario / template picker -> whitelisted audience value ---
+const notes={'Public post':'Selected: Public post (strictest). Hide every identifier.',
+ 'Social share':'Selected: Social share (strictest). Screenshots travel — hide every identifier.',
+ 'External vendor':'Selected: External vendor (strict). Hide credentials, IDs and internal details.',
+ 'Internal colleague':'Selected: Internal colleague (standard). Secrets still never belong in screenshots.'};
+document.querySelectorAll('.template').forEach(card=>card.onclick=()=>{
+ document.querySelectorAll('.template').forEach(c=>c.setAttribute('aria-pressed','false'));
+ card.setAttribute('aria-pressed','true');
+ document.getElementById('audience').value=card.dataset.audience;
+ document.getElementById('scenario-note').textContent=notes[card.dataset.name]||'';
+ if(window.__scanSummary)publishSummary(window.__scanSummary.found);
+});
+
+// --- count-up numbers （数字滚动） ---
+document.querySelectorAll('[data-count]').forEach(el=>{
+ const target=parseFloat(el.dataset.count),t0=performance.now();
+ (function tick(t){const p=Math.min(1,(t-t0)/1100);el.textContent=(target*(1-Math.pow(1-p,3))).toFixed(target%1?1:0);if(p<1)requestAnimationFrame(tick);})(t0);
+});
+
+// --- local scan (unchanged detection logic) ---
 const patterns=[["phone",/1[3-9][\s-]?\d{4}[\s-]?\d{4}/g],["email",/[\w.+-]+@[\w-]+\.[\w.]+/g],["secret_key",/\b(sk|api[_-]?key|token)[-_A-Za-z0-9]{8,}/gi],["id_number",/\b\d{6}[\s-]?\d{8}[\s-]?\d{3}[\dXx]\b/g],["card_number",/\b(?:\d{4}[\s-]){3}\d{4}\b|\b\d{16,19}\b/g],["order_number",/\b(order|订单)[:#\s]*[A-Za-z0-9-]{6,}/gi]];
 function publishSummary(found){
  window.__scanSummary={audience:document.getElementById('audience').value,found,total:Object.values(found).reduce((a,b)=>a+b,0),note:"metadata only; values discarded"};
  document.getElementById('summary').textContent=JSON.stringify(window.__scanSummary,null,2);
+ const chips=document.getElementById('chips'),entries=Object.entries(found);
+ chips.innerHTML=entries.length?entries.map(([k,v])=>`<span class="chip"><b>${k}</b> × ${v}</span>`).join('')
+  :'<span class="chip">Nothing detected — still eyeball it before sharing</span>';
 }
 function countPatterns(text){
  const found={};
  for(const [type,re] of patterns){re.lastIndex=0;const m=text.match(re);if(m)found[type]=m.length;}
  return found;
 }
-document.getElementById('scan').onclick=()=>{
- publishSummary(countPatterns(document.getElementById('input').value));
+document.getElementById('scan').onclick=()=>{publishSummary(countPatterns(document.getElementById('input').value));goStep(3);};
+document.getElementById('fill-example').onclick=()=>{
+ document.getElementById('input').value='Fictional demo — call 13800000000, mail demo@example.com, order: DEMO123456, token sk-demo12345678';
 };
 
 // Screenshot OCR: engine, worker, core and language data are all served from
@@ -71,13 +245,16 @@ document.getElementById('scan').onclick=()=>{
 // Nothing is fetched from a CDN and the image never leaves the device; only
 // the type/count summary above is exposed to the agents.
 const shotEl=document.getElementById('shot'),scanShotBtn=document.getElementById('scan-shot');
-const ocrStatus=document.getElementById('ocr-status'),preview=document.getElementById('shot-preview');
+const ocrStatus=document.getElementById('ocr-status'),preview=document.getElementById('shot-preview'),drop=document.getElementById('drop');
 let shotFile=null,ocrWorker=null;
-shotEl.onchange=()=>{
- shotFile=shotEl.files[0]||null;
- scanShotBtn.disabled=!shotFile;
+function setShot(file){
+ shotFile=file||null;scanShotBtn.disabled=!shotFile;
  if(shotFile){preview.src=URL.createObjectURL(shotFile);preview.style.display='block';}
-};
+}
+shotEl.onchange=()=>setShot(shotEl.files[0]);
+['dragover','dragenter'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('drag');}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('drag');}));
+drop.addEventListener('drop',ev=>setShot(ev.dataTransfer.files[0]));
 function loadScript(src){
  return new Promise((resolve,reject)=>{
   const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=reject;
@@ -95,10 +272,7 @@ scanShotBtn.onclick=async()=>{
   }
   if(!ocrWorker){
    ocrWorker=await Tesseract.createWorker('eng+chi_sim',Tesseract.OEM.LSTM_ONLY,{
-    workerPath:base+'worker.min.js',
-    corePath:base+'core',
-    langPath:base+'lang',
-    gzip:false,
+    workerPath:base+'worker.min.js',corePath:base+'core',langPath:base+'lang',gzip:false,
     logger:m=>{
      if(m.status==='recognizing text')ocrStatus.textContent='Reading your screenshot on this device… '+Math.round((m.progress||0)*100)+'%';
      else if(/loading|initializ/.test(m.status))ocrStatus.textContent='Loading OCR ('+m.status+')… '+Math.round((m.progress||0)*100)+'%';
@@ -108,12 +282,11 @@ scanShotBtn.onclick=async()=>{
   ocrStatus.textContent='Reading your screenshot on this device…';
   const {data}=await ocrWorker.recognize(shotFile);
   publishSummary(countPatterns(data.text||''));
-  ocrStatus.textContent='Scan done. Only the types and counts below can reach the agents — the screenshot and its text stay here. Eyeball the image yourself before sharing.';
+  ocrStatus.textContent='Scan done. Only the types and counts in step 3 can reach the agents — the screenshot and its text stay here.';
+  goStep(3);
  }catch(err){
   ocrStatus.textContent='OCR failed ('+(err&&err.message||err)+'). The text scan above still works.';
- }finally{
-  scanShotBtn.disabled=!shotFile;
- }
+ }finally{scanShotBtn.disabled=!shotFile;}
 };
 </script>
 </body>
