@@ -109,6 +109,47 @@ footer{color:var(--muted);font-size:var(--t-sm);margin-top:var(--s8);border-top:
 .assistant-tools{display:grid;gap:var(--s3)}
 #agent-app{background:#ffffff;--ns-bg:#ffffff;--ns-fg:#161a22;--ns-muted:#5f6878;--ns-border:#e3e6ec;--ns-primary:#2456d6;--ns-panelbg:#fbfcfe;--ns-msgbg:#f1f4f9;border:1px solid var(--border);border-radius:var(--r);padding:var(--s4)}
 @media(max-width:560px){.panel{padding:var(--s5) var(--s4)}.wrap{padding-top:var(--s6)}}
+
+/* Decor round (2026-12-28 user: stiff, add ornaments; refs backgrounds.supply/
+   inspora/affectui + Gemini: grain, hand-drawn underline, dashed thread,
+   asymmetric radius, warm shadows). Pure CSS/SVG, white theme kept. */
+body::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;opacity:.035;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+.decor-layer{position:absolute;inset:0;overflow:visible;pointer-events:none;z-index:0}
+.wrap{position:relative}
+.wrap>*:not(.decor-layer){position:relative;z-index:1}
+.orb{position:absolute;border-radius:50%;filter:blur(2px);opacity:.8;animation:floaty 9s ease-in-out infinite alternate}
+.orb.a{width:120px;height:120px;right:-46px;top:38px;background:radial-gradient(circle at 32% 30%,#fff,#dbe7ff 55%,#b9ccff)}
+.orb.b{width:64px;height:64px;left:-30px;top:340px;background:radial-gradient(circle at 32% 30%,#fff,#eadfff 55%,#cdbcf7);animation-delay:-3s}
+.orb.c{width:44px;height:44px;right:6%;top:560px;background:radial-gradient(circle at 32% 30%,#fff,#ffe9d2 55%,#ffd3a3);animation-delay:-6s}
+@keyframes floaty{from{transform:translateY(-8px) rotate(-2deg)}to{transform:translateY(10px) rotate(3deg)}}
+.ring{position:absolute;border:1.5px dashed rgba(124,92,214,.45);border-radius:50%;animation:spinSlow 46s linear infinite}
+.ring.a{width:170px;height:170px;right:-70px;top:150px}
+.ring.b{width:96px;height:96px;left:-48px;top:620px;border-color:rgba(36,86,214,.4);animation-direction:reverse}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+.spark{position:absolute;color:#f2b04a;animation:twinkle 3.6s ease-in-out infinite}
+.spark svg{display:block}
+@keyframes twinkle{0%,100%{transform:scale(.75) rotate(0);opacity:.45}50%{transform:scale(1.12) rotate(18deg);opacity:1}}
+.shield-decor{position:absolute;right:2%;top:6px;width:74px;transform:rotate(8deg);filter:drop-shadow(0 14px 22px rgba(36,86,214,.22));animation:floaty 7s ease-in-out infinite alternate}
+@media(max-width:640px){.shield-decor{width:52px;right:0}.orb.a{right:-70px}}
+.underline-hand{position:relative;white-space:nowrap}
+.underline-hand svg{position:absolute;left:0;right:0;bottom:-.16em;width:100%;height:.28em;overflow:visible}
+.underline-hand path{fill:none;stroke:#f2b04a;stroke-width:5;stroke-linecap:round;stroke-dasharray:340;stroke-dashoffset:340;animation:drawLine 1.2s .7s ease forwards}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+.panel{border-radius:28px 22px 32px 24px;box-shadow:0 24px 50px -22px rgba(120,84,40,.20),0 4px 14px rgba(22,26,34,.05)}
+.stat{border-radius:18px 14px 20px 15px;box-shadow:0 10px 24px -14px rgba(120,84,40,.28)}
+.stat:nth-child(2){transform:rotate(.6deg)}.stat:nth-child(3){transform:rotate(-.8deg)}
+.template,.guide div{border-radius:20px 16px 22px 17px}
+.progress{position:relative}
+.progress::before{content:"";position:absolute;left:4%;right:4%;top:50%;border-top:2px dashed rgba(124,92,214,.35);z-index:0}
+.progress button{position:relative;z-index:1;border-radius:16px 13px 18px 14px;box-shadow:0 8px 18px -12px rgba(22,26,34,.25)}
+.badge{transform:rotate(-1.2deg);box-shadow:0 8px 18px -10px rgba(36,86,214,.45)}
+.trust span{background:#fff;border:1px solid var(--border);border-radius:999px;padding:2px 12px;box-shadow:0 6px 14px -10px rgba(22,26,34,.3)}
+.trust span:nth-child(odd){transform:rotate(-.7deg)}.trust span:nth-child(even){transform:rotate(.7deg)}
+.wave{display:block;width:100%;height:22px;margin:0 0 var(--s5);color:#dbe7ff}
+.drop{border-radius:24px 19px 26px 20px;background:radial-gradient(120% 140% at 50% 0%,#ffffff,#f2f6ff)}
+footer{border-top:0;position:relative;padding-top:var(--s6)}
+footer::before{content:"";position:absolute;top:0;left:0;right:0;border-top:2px dashed rgba(124,92,214,.35)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script type="module" src="site.js"></script>
@@ -116,8 +157,17 @@ footer{color:var(--muted);font-size:var(--t-sm);margin-top:var(--s8);border-top:
 <body>
 <div class="aurora" aria-hidden="true"></div>
 <main class="wrap">
+<div class="decor-layer" aria-hidden="true">
+ <span class="orb a"></span><span class="orb b"></span><span class="orb c"></span>
+ <span class="ring a"></span><span class="ring b"></span>
+ <svg class="shield-decor" viewBox="0 0 64 72"><path d="M32 3 56 11v22c0 17-10 29-24 36C18 62 8 50 8 33V11Z" fill="#eef3ff" stroke="#2456d6" stroke-width="3"/><path d="M21 35l8 8 15-17" fill="none" stroke="#7c5cd6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+ <span class="spark" style="left:4%;top:120px"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6Z" fill="currentColor"/></svg></span>
+ <span class="spark" style="right:16%;top:300px;animation-delay:-1.4s;color:#7c5cd6"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6Z" fill="currentColor"/></svg></span>
+ <span class="spark" style="left:8%;top:520px;animation-delay:-2.6s;color:#2456d6"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6Z" fill="currentColor"/></svg></span>
+</div>
+
  <p class="badge rise">● Local-first · zero-upload · 4 agents</p>
- <h1 class="rise2"><span class="shimmer">ShareShield Gate<br>Nothing leaves your browser unchecked.</span></h1>
+ <h1 class="rise2"><span class="shimmer">ShareShield Gate<br>Nothing leaves your browser <span class="underline-hand">unchecked.<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15 C 70 6, 150 20, 296 10"/></svg></span></span></h1>
  <p class="lede rise3">Scan a screenshot on this device, pick who will receive it, then let four agents review only redacted metadata — types &amp; counts, never pixels, never plaintext secrets.</p>
  <div class="stats rise3" aria-label="Honest evaluation numbers">
   <div class="stat"><b><span data-count="94.4">0</span>%</b><span>supported-class recall (85/90)</span></div>
@@ -126,6 +176,7 @@ footer{color:var(--muted);font-size:var(--t-sm);margin-top:var(--s8);border-top:
  </div>
  <p class="trust rise3"><span>Screenshot never uploads</span><span>Agents see counts only</span><span>No third-party scripts</span><span>Export needs your OK</span></p>
 
+ <svg class="wave" viewBox="0 0 880 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 11 Q 55 0 110 11 T 220 11 T 330 11 T 440 11 T 550 11 T 660 11 T 770 11 T 880 11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
  <nav class="progress" aria-label="Steps">
   <button type="button" data-goto="1" aria-current="step"><b>1 · Choose scenario</b>Who receives it?</button>
   <button type="button" data-goto="2"><b>2 · Local scan</b>Screenshot stays here</button>
