@@ -89,6 +89,18 @@ details{margin-top:var(--s4);color:var(--muted)} summary{cursor:pointer;color:va
 .warn{color:var(--warn);font-size:var(--t-sm)}
 #ocr-status{color:var(--accent);min-height:1.6em}
 pre{background:#f6f7f9;color:#24304a;border:1px solid var(--border);border-radius:12px;padding:var(--s4);overflow:auto;font-size:var(--t-sm)}
+.risk{display:flex;gap:var(--s5);align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:22px 18px 24px 19px;padding:var(--s5);margin:0 0 var(--s5);box-shadow:0 14px 30px -20px rgba(120,84,40,.35)}
+.risk-ring{--p:0;--c:#2e9e6b;flex:0 0 auto;width:118px;height:118px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),#e8ebf1 0);transition:--p .6s}
+.risk-ring>div{width:92px;height:92px;border-radius:50%;background:#fff;display:grid;place-content:center;text-align:center;box-shadow:inset 0 0 0 1px var(--border)}
+.risk-ring b{font-size:34px;line-height:1;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.risk-ring span{font-size:var(--t-xs);color:var(--muted)}
+.risk-body{min-width:0}.risk-grade{font-size:var(--t-xl);font-weight:800;margin:0}
+.risk-verdict{color:var(--muted);margin:var(--s1) 0 var(--s3)}
+.risk-breakdown{display:flex;flex-wrap:wrap;gap:var(--s2);font-size:var(--t-sm)}
+.risk-breakdown span{background:#fff;border:1px solid var(--border);border-radius:999px;padding:2px 10px}
+.risk-breakdown .combo{border-color:#f0c9a8;background:#fff8f0;color:#8a5410}
+.risk-formula{font-size:var(--t-sm);color:var(--muted);margin:var(--s3) 0 0}
+@media(max-width:560px){.risk{align-items:flex-start}.risk-ring{width:96px;height:96px}.risk-ring>div{width:74px;height:74px}.risk-ring b{font-size:28px}}
 .chips{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0 0 var(--s4)}
 .chip{border:1px solid var(--border);background:var(--surface2);border-radius:999px;padding:var(--s1) var(--s3);font-size:var(--t-sm)}
 .chip b{color:var(--danger)}
@@ -194,14 +206,14 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;border-top:2px 
    <div><b>③ Agents see counts</b><p>Only e.g. “phone: 1” reaches the agents. Values are discarded.</p></div>
   </div>
   <div class="templates" role="group" aria-label="Choose a scenario template">
-   <button type="button" class="template" data-audience="public forum" data-name="Public post" aria-pressed="true">
-    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></span><b>Public post</b><span>Forum, blog, issue tracker — anyone can save it forever.</span><span class="strict">Strictest</span></button>
-   <button type="button" class="template" data-audience="public forum" data-name="Social share" aria-pressed="false">
-    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><b>Social share</b><span>Moments, X, group chats that leak. Treat as public.</span><span class="strict">Strictest</span></button>
-   <button type="button" class="template" data-audience="external vendor" data-name="External vendor" aria-pressed="false">
-    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M2.5 21h19M8 7h2m-2 4h2m-2 4h2m4-8h.01M16 11h.01M16 15h.01"/></svg></span><b>External vendor</b><span>Support ticket or supplier — outside your org, some trust.</span><span class="strict">Strict</span></button>
-   <button type="button" class="template" data-audience="internal colleague" data-name="Internal colleague" aria-pressed="false">
-    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.2 2.7-5 5.5-5s4.9 1.8 5.5 5M16 5.4a3.2 3.2 0 0 1 0 5.9M17.8 15.3c1.5.7 2.4 2.2 2.7 4.7"/></svg></span><b>Internal colleague</b><span>Teammate on work tools — still hide secrets &amp; credentials.</span><span class="strict">Standard</span></button>
+   <button type="button" class="template" data-audience="public forum" data-name="Public post" data-scenario="public" data-coeff="1.5" aria-pressed="true">
+    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></span><b>Public post</b><span>Forum, blog, issue tracker — anyone can save it forever.</span><span class="strict">Strictest · risk ×1.5</span></button>
+   <button type="button" class="template" data-audience="public forum" data-name="Social share" data-scenario="social" data-coeff="1" aria-pressed="false">
+    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><b>Social share</b><span>Moments, X, group chats that leak. Treat as public.</span><span class="strict">Strictest · risk ×1.0</span></button>
+   <button type="button" class="template" data-audience="external vendor" data-name="External vendor" data-scenario="vendor" data-coeff="0.8" aria-pressed="false">
+    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M2.5 21h19M8 7h2m-2 4h2m-2 4h2m4-8h.01M16 11h.01M16 15h.01"/></svg></span><b>External vendor</b><span>Support ticket or supplier — outside your org, some trust.</span><span class="strict">Strict · risk ×0.8</span></button>
+   <button type="button" class="template" data-audience="internal colleague" data-name="Internal colleague" data-scenario="internal" data-coeff="0.5" aria-pressed="false">
+    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.2 2.7-5 5.5-5s4.9 1.8 5.5 5M16 5.4a3.2 3.2 0 0 1 0 5.9M17.8 15.3c1.5.7 2.4 2.2 2.7 4.7"/></svg></span><b>Internal colleague</b><span>Teammate on work tools — still hide secrets &amp; credentials.</span><span class="strict">Standard · risk ×0.5</span></button>
   </div>
   <p class="sub" id="scenario-note" role="status">Selected: Public post (strictest). Hide every identifier.</p>
   <div class="nav"><span></span><button type="button" class="btn" data-next="2">Scan my screenshot locally →</button></div>
@@ -232,6 +244,15 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;border-top:2px 
  <section class="panel" data-step="3" aria-labelledby="s3h">
   <h2 id="s3h">What the agents will see</h2>
   <p class="sub">Only entity types and counts, plus your scenario. If this list surprises you, that is the Gate doing its job — eyeball the image yourself before sharing.</p>
+  <div class="risk" id="risk" aria-live="polite">
+   <div class="risk-ring" id="risk-ring"><div><b id="risk-score">–</b><span>/ 100 risk</span></div></div>
+   <div class="risk-body">
+    <p class="risk-grade" id="risk-grade">Not scanned yet</p>
+    <p class="risk-verdict" id="risk-verdict">Run the local scan and this score estimates how much this screenshot could leak to the chosen audience.</p>
+    <div class="risk-breakdown" id="risk-breakdown"></div>
+    <p class="risk-formula">Score = min(100, (type weights + combination penalties) × scenario). Weights: secret 40 · card 30 · ID 25 · phone/email 15 · order 5. Combinations that can be cross-referenced (e.g. phone + order) add extra. Switching scenario in step 1 rescales the score.</p>
+   </div>
+  </div>
   <div class="chips" id="chips"><span class="chip">No scan yet — go back to step 2</span></div>
   <label hidden>Audience <select id="audience">
    <option>public forum</option><option>external vendor</option><option>internal colleague</option>
@@ -280,9 +301,11 @@ const notes={'Public post':'Selected: Public post (strictest). Hide every identi
  'Social share':'Selected: Social share (strictest). Screenshots travel — hide every identifier.',
  'External vendor':'Selected: External vendor (strict). Hide credentials, IDs and internal details.',
  'Internal colleague':'Selected: Internal colleague (standard). Secrets still never belong in screenshots.'};
+let currentScenario={key:'public',name:'Public post',coeff:1.5};
 document.querySelectorAll('.template').forEach(card=>card.onclick=()=>{
  document.querySelectorAll('.template').forEach(c=>c.setAttribute('aria-pressed','false'));
  card.setAttribute('aria-pressed','true');
+ currentScenario={key:card.dataset.scenario,name:card.dataset.name,coeff:parseFloat(card.dataset.coeff)};
  document.getElementById('audience').value=card.dataset.audience;
  document.getElementById('scenario-note').textContent=notes[card.dataset.name]||'';
  if(window.__scanSummary)publishSummary(window.__scanSummary.found);
@@ -296,8 +319,52 @@ document.querySelectorAll('[data-count]').forEach(el=>{
 
 // --- local scan (unchanged detection logic) ---
 const patterns=[["phone",/1[3-9][\s-]?\d{4}[\s-]?\d{4}/g],["email",/[\w.+-]+@[\w-]+\.[\w.]+/g],["secret_key",/\b(sk|api[_-]?key|token)[-_A-Za-z0-9]{8,}/gi],["id_number",/\b\d{6}[\s-]?\d{8}[\s-]?\d{3}[\dXx]\b/g],["card_number",/\b(?:\d{4}[\s-]){3}\d{4}\b|\b\d{16,19}\b/g],["order_number",/\b(order|订单)[:#\s]*[A-Za-z0-9-]{6,}/gi]];
+// --- leak-risk score: weights x scenario, plus combination penalties ---
+const RISK_WEIGHTS={secret_key:40,card_number:30,id_number:25,phone:15,email:15,order_number:5};
+const RISK_COMBOS=[
+ [['secret_key','email'],15,'secret + email: account-takeover path'],
+ [['id_number','card_number'],20,'ID + card: identity + payment'],
+ [['id_number','phone'],15,'ID + phone: identity linkage'],
+ [['card_number','phone'],15,'card + phone: payment verification linkage'],
+ [['phone','order_number'],15,'phone + order: delivery / order linkage'],
+ [['email','order_number'],10,'email + order: account / order linkage'],
+ [['phone','email'],10,'phone + email: contact linkage'],
+];
+function computeRisk(found){
+ const parts=[];let base=0;
+ for(const [type,count] of Object.entries(found)){
+  const w=RISK_WEIGHTS[type]??10,pts=w*count;base+=pts;
+  parts.push({label:`${type} ×${count} = ${pts}`,combo:false});
+ }
+ let comboPts=0;
+ for(const [types,pts,label] of RISK_COMBOS){
+  if(types.every(t=>found[t]>0)){comboPts+=pts;parts.push({label:`+${pts} ${label}`,combo:true});}
+ }
+ if(Object.keys(found).length>=3){comboPts+=10;parts.push({label:'+10 three or more types: cross-referencing / profiling',combo:true});}
+ const score=Math.min(100,Math.round((base+comboPts)*currentScenario.coeff));
+ const grade=score>=80?'Critical':score>=50?'High':score>=20?'Caution':'Low';
+ return {score,grade,base,comboPts,parts};
+}
+const RISK_STYLE={Low:['#2e9e6b','Little detected for this audience. Not a guarantee — OCR can miss things, so still eyeball it.'],
+ Caution:['#d99a16','Some identifiers would leak to this audience. Redact them before sending.'],
+ High:['#e06c2b','Serious identifiers would leak. Do not send this as-is — redact first.'],
+ Critical:['#c22e4a','This could hand over credentials or identity. Do not send it; redact and re-scan.']};
+function renderRisk(risk,found){
+ const ring=document.getElementById('risk-ring'),[color,verdict]=RISK_STYLE[risk.grade];
+ ring.style.setProperty('--p',risk.score);ring.style.setProperty('--c',color);
+ document.getElementById('risk-score').textContent=risk.score;
+ const gradeEl=document.getElementById('risk-grade');
+ gradeEl.textContent=risk.grade+' risk · '+currentScenario.name+' (×'+currentScenario.coeff+')';
+ gradeEl.style.color=color;
+ document.getElementById('risk-verdict').textContent=
+  Object.keys(found).length?verdict:'Nothing detected — score 0 is not proof of safety. OCR can miss things; eyeball it before sharing.';
+ document.getElementById('risk-breakdown').innerHTML=
+  risk.parts.map(p=>`<span${p.combo?' class="combo"':''}>${p.label}</span>`).join('')+
+  (risk.parts.length?`<span>(${risk.base}${risk.comboPts?' + '+risk.comboPts+' combo':''}) × ${currentScenario.coeff} = ${risk.score}</span>`:'');
+}
 function publishSummary(found){
- window.__scanSummary={audience:document.getElementById('audience').value,found,total:Object.values(found).reduce((a,b)=>a+b,0),note:"metadata only; values discarded"};
+ const risk=computeRisk(found);renderRisk(risk,found);
+ window.__scanSummary={audience:document.getElementById('audience').value,scenario:currentScenario.key,found,total:Object.values(found).reduce((a,b)=>a+b,0),risk_score:risk.score,risk_grade:risk.grade,note:"metadata only; values discarded"};
  document.getElementById('summary').textContent=JSON.stringify(window.__scanSummary,null,2);
  const chips=document.getElementById('chips'),entries=Object.entries(found);
  chips.innerHTML=entries.length?entries.map(([k,v])=>`<span class="chip"><b>${k}</b> × ${v}</span>`).join('')
