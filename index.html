@@ -243,6 +243,18 @@ h1{font-size:clamp(32px,5.4vw,50px);margin-bottom:var(--s4)}
 .risk-meter i.on{background:linear-gradient(90deg,var(--accent),var(--accent2))}
 .empty-cta{border:1.5px dashed #b9ccf5;background:#f7f9ff;border-radius:16px;padding:var(--s5);text-align:center;margin:0 0 var(--s4)}
 .empty-cta p{color:var(--muted);margin:0 0 var(--s3)}
+/* 2026-12-28 round 2 (Kimi/Grok/ChatGPT specific copy): plain language,
+   example empty state, lighter hero, mock boundary in 3 places. */
+.demo-note{font-size:var(--t-sm);color:var(--muted);max-width:640px;margin:calc(-1*var(--s3)) 0 var(--s5)}
+.demo-note b{color:var(--text)}
+.example-card{text-align:left;background:#fff;border:1px solid var(--border);border-radius:16px;padding:var(--s4);margin:0 auto var(--s4);max-width:560px}
+.example-card .ex-tag{display:inline-block;background:#fff3d6;border:1px solid #e8cf8f;color:#7a5a00;border-radius:999px;padding:2px 10px;font-size:var(--t-xs);font-weight:700;margin-bottom:var(--s2)}
+.example-card .ex-score{font-size:28px;font-weight:800;color:#b34d12}
+.example-card p{margin:var(--s2) 0}
+.boundary{border:1.5px solid #b9ccf5;background:#f2f6ff;border-radius:16px;padding:var(--s4);margin:0 0 var(--s4);font-size:var(--t-sm)}
+.boundary b{display:block;margin-bottom:var(--s2)}
+.boundary ul{margin:0;padding-left:20px;color:var(--muted)}
+footer .stats{margin-top:var(--s4)}
 @media(max-width:560px){.hero-cta .btn.primary,.nav .btn.primary{width:100%}}
 </style>
 <script type="module" src="site.js"></script>
@@ -259,16 +271,11 @@ h1{font-size:clamp(32px,5.4vw,50px);margin-bottom:var(--s4)}
  <span class="spark" style="left:8%;top:520px;animation-delay:-2.6s;color:#2456d6"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6Z" fill="currentColor"/></svg></span>
 </div>
 
- <div class="hero"><p class="badge rise">● Local-first · zero-upload · 4 agents</p>
+ <div class="hero"><p class="badge rise">● Runs on your device · your screenshot never uploads</p>
  <h1 class="rise2"><span class="shimmer">ShareShield Gate<br>Nothing leaves your browser <span class="underline-hand">unchecked.<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15 C 70 6, 150 20, 296 10"/></svg></span></span></h1>
- <p class="lede rise3">Scan a screenshot on this device, pick who will receive it, then let four agents review only redacted metadata — types &amp; counts, never pixels, never plaintext secrets.</p>
+ <p class="lede rise3">Before you send a screenshot, check what it leaks. The scan runs on this device, and four agents only ever see a list like “phone: 1” — never the picture, never the actual numbers.</p>
  <div class="hero-cta rise3"><button type="button" class="btn primary" data-scroll-step1>Start: check my screenshot →</button><span class="note">~1 minute · stays on this device</span></div>
- <div class="stats rise3" aria-label="Honest evaluation numbers">
-  <div class="stat"><b><span data-count="94.4">0</span>%</b><span>supported-class recall (85/90)</span></div>
-  <div class="stat"><b><span data-count="85">0</span>%</b><span>recall including addresses</span></div>
-  <div class="stat"><b>0</b><span>uploads of your screenshot</span></div>
- </div>
- <p class="trust rise3"><span>Screenshot never uploads</span><span>Agents see counts only</span></p>
+ <p class="demo-note rise3"><b>Demo mode:</b> without your own AI key, the answers in step 4 are a mock preview, not a real model. Either way your screenshot never leaves this device — only counts like “phone: 1” can go to a model you choose.</p>
 
  <svg class="wave" viewBox="0 0 880 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 11 Q 55 0 110 11 T 220 11 T 330 11 T 440 11 T 550 11 T 660 11 T 770 11 T 880 11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
 </div>
@@ -276,7 +283,7 @@ h1{font-size:clamp(32px,5.4vw,50px);margin-bottom:var(--s4)}
  <nav class="progress" aria-label="Steps">
   <button type="button" data-goto="1" aria-current="step"><b>1 · Choose scenario</b>Who receives it?</button>
   <button type="button" data-goto="2"><b>2 · Local scan</b>Screenshot stays here</button>
-  <button type="button" data-goto="3"><b>3 · Review summary</b>Metadata only</button>
+  <button type="button" data-goto="3"><b>3 · Review summary</b>Counts only</button>
   <button type="button" data-goto="4"><b>4 · Ask Gatekeeper</b>Four agents check</button>
  </nav>
  <p class="statusbar" role="status" aria-live="polite"><span class="pill" id="step-state">Step 1 of 4 · Choose scenario</span><span class="pill scan-state" id="scan-state">Not scanned yet</span><span id="status-hint">Pick who receives it, then scan locally.</span></p>
@@ -286,28 +293,29 @@ h1{font-size:clamp(32px,5.4vw,50px);margin-bottom:var(--s4)}
   <div class="guide-kicker"><h2 id="s1h">Who will see this screenshot?</h2><span class="mins">~1 minute · nothing uploads</span></div>
   <p class="sub">Same screenshot, different risk. Start with the audience — everything after adapts to it.</p>
   <ol class="journey" aria-label="How it works">
-   <li class="now"><span class="dot">1</span><div class="jbody"><b>Pick who receives it <span class="here">You are here</span></b><p>Choose a scenario below. Public is strictest; internal is standard.</p><div class="proof"><span>Public = highest risk</span><span>Internal = lower risk</span></div></div></li>
-   <li><span class="dot">2</span><div class="jbody"><b>Scan it on this device <span class="next">Next</span></b><p>OCR runs locally in your browser. The image never leaves.</p><div class="proof"><span>0 uploads</span><span>No third-party scripts</span></div></div></li>
-   <li><span class="dot">3</span><div class="jbody"><b>Agents judge counts, not content <span class="next">Then</span></b><p>Four agents see types &amp; totals only — values are discarded first.</p><div class="proof"><span class="mono">phone: 1</span><span class="gone">138••••0000</span><span class="gone">screenshot pixels</span></div></div></li>
+   <li class="now"><span class="dot">1</span><div class="jbody"><b>Pick who receives it <span class="here">You are here</span></b><p>Choose below. The more people can see it, the stricter we judge it.</p><div class="proof"><span>Public post = strictest check</span><span>Internal = relaxed check</span></div></div></li>
+   <li><span class="dot">2</span><div class="jbody"><b>Scan it on this device <span class="next">Next</span></b><p>Your browser reads the text in the picture (OCR). The image never leaves.</p><div class="proof"><span>0 uploads</span><span>No third-party scripts</span></div></div></li>
+   <li><span class="dot">3</span><div class="jbody"><b>Agents judge counts, not content <span class="next">Then</span></b><p>Four agents see “what kind, how many” only — the actual numbers are thrown away first.</p><div class="proof"><span class="mono">phone: 1</span><span class="gone">138••••0000</span><span class="gone">screenshot pixels</span></div></div></li>
   </ol>
   <div class="templates" role="group" aria-label="Choose a scenario template">
    <button type="button" class="template" data-audience="public forum" data-name="Public post" data-scenario="public" data-coeff="1.5" aria-pressed="true">
-    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></span><b>Public post</b><span>Forum, blog, issue tracker — anyone can save it forever.</span><span class="strict">Highest risk — anyone can keep it</span><span class="risk-meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></button>
+    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></span><b>Public post</b><span>e.g. posting a bug-report screenshot on GitHub or X. Anyone can save it forever.</span><span class="strict">Strictest check — anyone can keep it</span><span class="risk-meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></button>
    <button type="button" class="template" data-audience="public forum" data-name="Social share" data-scenario="social" data-coeff="1" aria-pressed="false">
-    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><b>Social share</b><span>Moments, X, group chats that leak. Treat as public.</span><span class="strict">High risk — screenshots travel</span><span class="risk-meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></button>
+    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><b>Social share</b><span>e.g. sharing a delivery screenshot in a group chat. Screenshots travel — treat as public.</span><span class="strict">Strict check — it can be forwarded</span><span class="risk-meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></button>
    <button type="button" class="template" data-audience="external vendor" data-name="External vendor" data-scenario="vendor" data-coeff="0.8" aria-pressed="false">
-    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M2.5 21h19M8 7h2m-2 4h2m-2 4h2m4-8h.01M16 11h.01M16 15h.01"/></svg></span><b>External vendor</b><span>Support ticket or supplier — outside your org, some trust.</span><span class="strict">Medium risk — outside your org</span><span class="risk-meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span></button>
+    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M2.5 21h19M8 7h2m-2 4h2m-2 4h2m4-8h.01M16 11h.01M16 15h.01"/></svg></span><b>External vendor</b><span>e.g. sending a support ticket to a supplier. Outside your company, some trust.</span><span class="strict">Medium check — outside your company</span><span class="risk-meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span></button>
    <button type="button" class="template" data-audience="internal colleague" data-name="Internal colleague" data-scenario="internal" data-coeff="0.5" aria-pressed="false">
-    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.2 2.7-5 5.5-5s4.9 1.8 5.5 5M16 5.4a3.2 3.2 0 0 1 0 5.9M17.8 15.3c1.5.7 2.4 2.2 2.7 4.7"/></svg></span><b>Internal colleague</b><span>Teammate on work tools — still hide secrets &amp; credentials.</span><span class="strict">Lower risk — trusted teammates</span><span class="risk-meter" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span></button>
+    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.2 2.7-5 5.5-5s4.9 1.8 5.5 5M16 5.4a3.2 3.2 0 0 1 0 5.9M17.8 15.3c1.5.7 2.4 2.2 2.7 4.7"/></svg></span><b>Internal colleague</b><span>e.g. asking a teammate in work chat. Still never show passwords or keys.</span><span class="strict">Relaxed check — trusted teammates</span><span class="risk-meter" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span></button>
   </div>
-  <p class="sub" id="scenario-note" role="status">Selected: Public post (strictest). Hide every identifier.</p>
+  <p class="sub" id="scenario-note" role="status">Selected: Public post — strictest check. Hide every name, number and ID.</p>
   <div class="nav"><span></span><button type="button" class="btn primary" data-next="2">Scan my screenshot locally →</button></div>
  </section>
 
  <!-- Step 2: local scan -->
  <section class="panel" data-step="2" aria-labelledby="s2h">
   <h2 id="s2h">Scan on this device</h2>
-  <p class="sub warn">Your screenshot is read here by a self-hosted OCR engine (first scan downloads ~8.5MB from this site, then cached). The image and its text are never uploaded, and this page loads no third-party scripts. Never paste a secret into the chat either.</p>
+  <p class="sub">Your browser reads the text in your screenshot here, on this device. The picture and its text are never uploaded.</p>
+  <details><summary>Why does the first scan take a moment?</summary><p class="sub">The first scan downloads the text-reading engine (~8.5MB) from this site once, then your browser keeps it for next time. This page loads no third-party scripts. And never paste a real secret into any chat — including step 4.</p></details>
   <div class="drop" id="drop">
    <strong>Drop a screenshot here, or choose a file</strong>
    <p class="empty-hint" id="drop-hint">No screenshot chosen yet. PNG / JPG from your device — preview stays in this browser.</p>
@@ -328,22 +336,34 @@ h1{font-size:clamp(32px,5.4vw,50px);margin-bottom:var(--s4)}
  <!-- Step 3: review -->
  <section class="panel" data-step="3" aria-labelledby="s3h">
   <h2 id="s3h">What the agents will see</h2>
-  <p class="sub">Only entity types and counts, plus your scenario. If this list surprises you, that is the Gate doing its job — eyeball the image yourself before sharing.</p>
+  <p class="sub">This is all the agents get: what kind of thing was found, how many, and who you are sending it to. If the list surprises you, the Gate is doing its job — look at the picture yourself before sharing.</p>
   <div class="risk" id="risk" aria-live="polite">
    <div class="risk-ring" id="risk-ring"><div><b id="risk-score">–</b><span>/ 100 risk</span></div></div>
    <div class="risk-body">
-    <p class="risk-grade" id="risk-grade">Not scanned yet</p>
-    <p class="risk-verdict" id="risk-verdict">Run the local scan and this score estimates how much this screenshot could leak to the chosen audience.</p>
+    <p class="risk-grade" id="risk-grade">No result yet — example below</p>
+    <p class="risk-verdict" id="risk-verdict">After you scan, this score says how much the screenshot could leak to the people you chose.</p>
     <div class="risk-breakdown" id="risk-breakdown"></div>
-    <p class="risk-formula">Secrets and IDs count most; combinations that can be cross-referenced (e.g. phone + order) add extra. A wider audience raises the score — switching scenario in step 1 rescales it.</p>
+    <p class="risk-formula">Keys, ID numbers and card numbers are the most dangerous. Things that point to the same person together (like a phone number + an order number) are worse than either alone. The more people can see it, the stricter we judge — change the scenario in step 1 and the score follows.</p>
    </div>
   </div>
-  <div class="empty-cta" id="empty-cta"><p><strong>Nothing here yet.</strong> Run the local scan first — your risk score and counts will appear here.</p><button type="button" class="btn primary" data-next="2">Go scan my screenshot →</button></div>
-  <div class="chips" id="chips"><span class="chip empty">No scan yet — go back to step 2 and run the local scan</span></div>
+  <div class="empty-cta" id="empty-cta">
+   <div class="example-card" aria-label="Example result, not your scan">
+    <span class="ex-tag">Example — not your result</span>
+    <p><span class="ex-score">53</span> / 100 · <b>High risk</b> · Public post</p>
+    <p>“1 phone number and 1 order number found. Together they can point to you and your delivery — and a public post is judged most strictly, because anyone can keep it forever. Cover both before posting.”</p>
+    <p class="risk-breakdown"><span>1 phone number</span><span>1 order number</span><span class="combo">Together they identify you — extra risk</span></p>
+   </div>
+   <p><strong>Your result will replace this example.</strong> Run the scan on this device first — nothing uploads.</p>
+   <button type="button" class="btn primary" data-next="2">Go scan my screenshot →</button></div>
+  <div class="chips" id="chips"><span class="chip empty">No scan yet — the example above shows what a result looks like</span></div>
   <label hidden>Audience <select id="audience">
    <option>public forum</option><option>external vendor</option><option>internal colleague</option>
   </select></label>
   <pre id="summary">No scan yet.</pre>
+  <div class="boundary"><b>Before you ask the agents — what leaves this device?</b>
+   <ul><li><b>Never:</b> your screenshot, the text in it, or any actual number or secret.</li>
+   <li><b>Only if you add your own AI key:</b> the counts above, your scenario and score, and the messages you type — sent to the provider you choose.</li>
+   <li><b>No key?</b> Step 4 runs in demo mode with mock answers, and nothing is sent anywhere.</li></ul></div>
   <div class="nav"><button type="button" class="btn ghost" data-next="2">← Scan again</button>
   <button type="button" class="btn primary" data-next="4">Ask the Gatekeeper →</button></div>
  </section>
@@ -351,13 +371,16 @@ h1{font-size:clamp(32px,5.4vw,50px);margin-bottom:var(--s4)}
  <!-- Step 4: agents -->
  <section class="panel" data-step="4" id="assistant" aria-labelledby="assistant-heading">
   <h2 id="assistant-heading">Ask the Gatekeeper</h2>
-  <p class="sub">Four agents (Gatekeeper, Policy, Verifier, Remediation) review the redacted summary. Your messages and that metadata go to the LLM provider you choose; the screenshot and its text never do. Use a low-limit API key: it is stored in this browser's local storage. Currently a mock model answers until you add your own key.</p>
+  <div class="boundary"><b>AI Demo Mode — mock answers until you add your own key</b>
+   <ul><li>Right now a mock model answers, so you can try the flow. Treat its replies as a preview, not a real AI judgement.</li>
+   <li>Four agents (Gatekeeper, Policy, Verifier, Remediation) only ever see counts like “phone: 1”, your scenario and the risk score — never the screenshot, its text, or actual values.</li>
+   <li>If you add your own key, those counts and the messages you type go to the provider you choose. The key stays in this browser's local storage — use a low-limit key.</li></ul></div>
   <p id="assistant-status" role="status">Connecting the Gatekeeper… If this message stays, it could not load. The local scan still works.</p>
   <div id="agent-app">
    <div data-ns-slot="header"></div>
    <div class="assistant-tools">
     <div data-ns-slot="agents"></div>
-    <details class="assistant-settings"><summary>AI model settings</summary><div data-ns-slot="settings"></div></details>
+    <details class="assistant-settings"><summary>Add your own AI key (optional)</summary><div data-ns-slot="settings"></div></details>
    </div>
    <div data-ns-slot="chat"></div>
   </div>
@@ -367,7 +390,13 @@ h1{font-size:clamp(32px,5.4vw,50px);margin-bottom:var(--s4)}
  <footer>
   <div class="cols"><span class="brand">ShareShield Gate</span>
   <nav aria-label="Footer"><a href="https://github.com/wohahahaha-Max/shareshield-gate">GitHub</a><a href="agent-manifest.json">Agent manifest</a><a href="shareshield_gate.network.json">Network</a></nav></div>
-  <p class="fine">Automatic recall was 85/90 (94.4%) on a synthetic test set, 85% including addresses — always eyeball the result before sharing. Export always needs your explicit confirmation.</p>
+  <div class="stats" aria-label="Honest evaluation numbers">
+  <div class="stat"><b><span data-count="94.4">0</span>%</b><span>of the kinds we check were caught in tests (85/90)</span></div>
+  <div class="stat"><b><span data-count="85">0</span>%</b><span>caught including addresses</span></div>
+  <div class="stat"><b>0</b><span>screenshots uploaded</span></div>
+ </div>
+ <p class="trust"><span>Your screenshot never uploads</span><span>Agents see counts only, never the actual values</span></p>
+ <p class="fine">Automatic recall was 85/90 (94.4%) on a synthetic test set, 85% including addresses — always eyeball the result before sharing. Export always needs your explicit confirmation.</p>
  </footer>
 </main>
 
@@ -405,10 +434,10 @@ tabs.forEach(t=>t.onclick=()=>goStep(+t.dataset.goto));
 {const m=location.hash.match(/^#step-([1-4])$/);renderStep(m?+m[1]:1);}
 
 // --- scenario / template picker -> whitelisted audience value ---
-const notes={'Public post':'Selected: Public post (strictest). Hide every identifier.',
- 'Social share':'Selected: Social share (strictest). Screenshots travel — hide every identifier.',
- 'External vendor':'Selected: External vendor (strict). Hide credentials, IDs and internal details.',
- 'Internal colleague':'Selected: Internal colleague (standard). Secrets still never belong in screenshots.'};
+const notes={'Public post':'Selected: Public post — strictest check. Hide every name, number and ID.',
+ 'Social share':'Selected: Social share — strict check. It can be forwarded, so hide every name, number and ID.',
+ 'External vendor':'Selected: External vendor — medium check. Hide passwords, keys, IDs and internal details.',
+ 'Internal colleague':'Selected: Internal colleague — relaxed check. Passwords and keys still never belong in screenshots.'};
 let currentScenario={key:'public',name:'Public post',coeff:1.5};
 document.querySelectorAll('.template').forEach(card=>card.onclick=()=>{
  document.querySelectorAll('.template').forEach(c=>c.setAttribute('aria-pressed','false'));
@@ -429,26 +458,28 @@ document.querySelectorAll('[data-count]').forEach(el=>{
 const patterns=[["phone",/1[3-9][\s-]?\d{4}[\s-]?\d{4}/g],["email",/[\w.+-]+@[\w-]+\.[\w.]+/g],["secret_key",/\b(sk|api[_-]?key|token)[-_A-Za-z0-9]{8,}/gi],["id_number",/\b\d{6}[\s-]?\d{8}[\s-]?\d{3}[\dXx]\b/g],["card_number",/\b(?:\d{4}[\s-]){3}\d{4}\b|\b\d{16,19}\b/g],["order_number",/\b(order|订单)[:#\s]*[A-Za-z0-9-]{6,}/gi]];
 // --- leak-risk score: weights x scenario, plus combination penalties ---
 const RISK_WEIGHTS={secret_key:40,card_number:30,id_number:25,phone:15,email:15,order_number:5};
+const TYPE_NAMES={secret_key:['secret key / token','secret keys / tokens'],card_number:['bank card number','bank card numbers'],id_number:['ID number','ID numbers'],phone:['phone number','phone numbers'],email:['email address','email addresses'],order_number:['order number','order numbers']};
+const SCENARIO_WHY={public:'a public post is judged most strictly, because anyone can keep it forever',social:'a social share is judged strictly, because it can be forwarded',vendor:'an external vendor is judged at medium strictness — outside your company, but not the whole internet',internal:'an internal colleague is judged most relaxedly — but passwords and keys still count heavily'};
 const RISK_COMBOS=[
- [['secret_key','email'],15,'secret + email: account-takeover path'],
- [['id_number','card_number'],20,'ID + card: identity + payment'],
- [['id_number','phone'],15,'ID + phone: identity linkage'],
- [['card_number','phone'],15,'card + phone: payment verification linkage'],
- [['phone','order_number'],15,'phone + order: delivery / order linkage'],
- [['email','order_number'],10,'email + order: account / order linkage'],
- [['phone','email'],10,'phone + email: contact linkage'],
+ [['secret_key','email'],15,'A key + an email together can let someone into the account — extra risk'],
+ [['id_number','card_number'],20,'An ID + a card together expose identity and payment — extra risk'],
+ [['id_number','phone'],15,'An ID + a phone together point straight at you — extra risk'],
+ [['card_number','phone'],15,'A card + a phone together can pass payment checks — extra risk'],
+ [['phone','order_number'],15,'A phone + an order together reveal your delivery — extra risk'],
+ [['email','order_number'],10,'An email + an order together link the account to the purchase — extra risk'],
+ [['phone','email'],10,'A phone + an email together make you easy to contact and impersonate — extra risk'],
 ];
 function computeRisk(found){
  const parts=[];let base=0;
  for(const [type,count] of Object.entries(found)){
   const w=RISK_WEIGHTS[type]??10,pts=w*count;base+=pts;
-  parts.push({label:`${type} ×${count} = ${pts}`,combo:false});
+  const nm=TYPE_NAMES[type]||[type,type];parts.push({label:`${count} ${count>1?nm[1]:nm[0]} found`,combo:false});
  }
  let comboPts=0;
  for(const [types,pts,label] of RISK_COMBOS){
-  if(types.every(t=>found[t]>0)){comboPts+=pts;parts.push({label:`+${pts} ${label}`,combo:true});}
+  if(types.every(t=>found[t]>0)){comboPts+=pts;parts.push({label,combo:true});}
  }
- if(Object.keys(found).length>=3){comboPts+=10;parts.push({label:'+10 three or more types: cross-referencing / profiling',combo:true});}
+ if(Object.keys(found).length>=3){comboPts+=10;parts.push({label:'Three or more kinds together build a profile of you — extra risk',combo:true});}
  const score=Math.min(100,Math.round((base+comboPts)*currentScenario.coeff));
  const grade=score>=80?'Critical':score>=50?'High':score>=20?'Caution':'Low';
  return {score,grade,base,comboPts,parts};
@@ -468,7 +499,7 @@ function renderRisk(risk,found){
   Object.keys(found).length?verdict:'Nothing detected — score 0 is not proof of safety. OCR can miss things; eyeball it before sharing.';
  document.getElementById('risk-breakdown').innerHTML=
   risk.parts.map(p=>`<span${p.combo?' class="combo"':''}>${p.label}</span>`).join('')+
-  (risk.parts.length?`<span>(${risk.base}${risk.comboPts?' + '+risk.comboPts+' combo':''}) × ${currentScenario.coeff} = ${risk.score}</span>`:'');
+  (risk.parts.length?`<span>Judged for ${currentScenario.name}: ${SCENARIO_WHY[currentScenario.key]||''}</span>`:'');
 }
 function publishSummary(found){const ec=document.getElementById('empty-cta');if(ec)ec.style.display='none';
  const risk=computeRisk(found);renderRisk(risk,found);
@@ -477,7 +508,7 @@ function publishSummary(found){const ec=document.getElementById('empty-cta');if(
  const ss=document.getElementById('scan-state');ss.className='pill scan-state done';
  ss.textContent='Scanned · '+risk.grade+' risk '+risk.score+'/100 · '+currentScenario.name;
  const chips=document.getElementById('chips'),entries=Object.entries(found);
- chips.innerHTML=entries.length?entries.map(([k,v])=>`<span class="chip"><b>${k}</b> × ${v}</span>`).join('')
+ chips.innerHTML=entries.length?entries.map(([k,v])=>{const nm=TYPE_NAMES[k]||[k,k];return `<span class="chip"><b>${v}</b> ${v>1?nm[1]:nm[0]}</span>`;}).join('')
   :'<span class="chip empty">Nothing detected — still eyeball it before sharing</span>';
 }
 function countPatterns(text){
