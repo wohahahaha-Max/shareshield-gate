@@ -203,6 +203,29 @@ body[data-view="2"] .viewbar,body[data-view="3"] .viewbar,body[data-view="4"] .v
 @keyframes vtOut{to{opacity:0;transform:translateX(-26px)}}
 @keyframes vtIn{from{opacity:0;transform:translateX(34px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Onboarding redesign (2026-12-28 user: guide looked bad; refs Notion/Linear/
+   Stripe progressive disclosure + checklist + empty-state-as-onboarding,
+   Gemini: replace passive feature-tour cards with do-it-in-context checklist).
+   Journey timeline: current step highlighted, next steps previewed, each row
+   shows the outcome + a tiny visual proof instead of a paragraph. */
+.journey{list-style:none;margin:0 0 var(--s5);padding:var(--s4);background:linear-gradient(180deg,#fbfcff,#f4f7ff);border:1px solid #dbe7ff;border-radius:22px 18px 24px 19px;position:relative}
+.journey::before{content:"";position:absolute;left:39px;top:44px;bottom:44px;border-left:2px dashed rgba(36,86,214,.35)}
+.journey li{position:relative;display:flex;gap:var(--s4);align-items:flex-start;padding:var(--s3) var(--s2);border-radius:16px}
+.journey li.now{background:#fff;box-shadow:0 12px 28px -16px rgba(36,86,214,.35);border:1px solid #cfddfb}
+.journey .dot{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid #cfddfb;color:var(--muted);font-weight:800;font-size:var(--t-sm);z-index:1}
+.journey li.now .dot{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:0 0 0 6px rgba(36,86,214,.12)}
+.journey .jbody{min-width:0;flex:1}
+.journey b{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.journey .here{font-size:var(--t-xs);letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--accent);border-radius:999px;padding:2px 9px}
+.journey .next{font-size:var(--t-xs);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:2px 9px;background:#fff}
+.journey p{margin:2px 0 0;color:var(--muted);font-size:var(--t-sm)}
+.journey .proof{margin-top:var(--s2);display:flex;flex-wrap:wrap;gap:6px}
+.journey .proof span{font-size:var(--t-xs);background:#fff;border:1px solid var(--border);border-radius:999px;padding:3px 10px;color:var(--muted)}
+.journey .proof .mono{font-family:ui-monospace,monospace;color:#145c37;border-color:#9fd3b4;background:#e7f6ee}
+.journey .proof .gone{text-decoration:line-through;color:#8c1630;border-color:#f0b6c2;background:#fdeef1}
+.guide-kicker{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);flex-wrap:wrap}
+.guide-kicker .mins{font-size:var(--t-sm);color:var(--muted);background:#fff8ec;border:1px solid #f0d9ae;border-radius:999px;padding:4px 12px}
 </style>
 <script type="module" src="site.js"></script>
 </head>
@@ -241,13 +264,13 @@ body[data-view="2"] .viewbar,body[data-view="3"] .viewbar,body[data-view="4"] .v
 
  <!-- Step 1: onboarding + scenario/template picker -->
  <section class="panel active" data-step="1" aria-labelledby="s1h">
-  <h2 id="s1h">Start here — 30-second guide</h2>
-  <p class="sub">The same screenshot is safe for a colleague and dangerous on a public forum. Pick the scenario first; the Policy agent judges against that audience.</p>
-  <div class="guide">
-   <div><b>① Pick a scenario</b><p>Templates below differ in strictness — public is strictest.</p></div>
-   <div><b>② Scan locally</b><p>Self-hosted OCR reads the image on this device. Nothing uploads.</p></div>
-   <div><b>③ Agents see counts</b><p>Only e.g. “phone: 1” reaches the agents. Values are discarded.</p></div>
-  </div>
+  <div class="guide-kicker"><h2 id="s1h">Who will see this screenshot?</h2><span class="mins">~1 minute · nothing uploads</span></div>
+  <p class="sub">Same screenshot, different risk. Start with the audience — everything after adapts to it.</p>
+  <ol class="journey" aria-label="How it works">
+   <li class="now"><span class="dot">1</span><div class="jbody"><b>Pick who receives it <span class="here">You are here</span></b><p>Choose a scenario below. Public is strictest; internal is standard.</p><div class="proof"><span>Public ×1.5 risk</span><span>Internal ×0.5 risk</span></div></div></li>
+   <li><span class="dot">2</span><div class="jbody"><b>Scan it on this device <span class="next">Next</span></b><p>OCR runs locally in your browser. The image never leaves.</p><div class="proof"><span>0 uploads</span><span>No third-party scripts</span></div></div></li>
+   <li><span class="dot">3</span><div class="jbody"><b>Agents judge counts, not content <span class="next">Then</span></b><p>Four agents see types &amp; totals only — values are discarded first.</p><div class="proof"><span class="mono">phone: 1</span><span class="gone">138••••0000</span><span class="gone">screenshot pixels</span></div></div></li>
+  </ol>
   <div class="templates" role="group" aria-label="Choose a scenario template">
    <button type="button" class="template" data-audience="public forum" data-name="Public post" data-scenario="public" data-coeff="1.5" aria-pressed="true">
     <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></span><b>Public post</b><span>Forum, blog, issue tracker — anyone can save it forever.</span><span class="strict">Strictest · risk ×1.5</span></button>
