@@ -226,6 +226,24 @@ body[data-view="2"] .viewbar,body[data-view="3"] .viewbar,body[data-view="4"] .v
 .journey .proof .gone{text-decoration:line-through;color:#8c1630;border-color:#f0b6c2;background:#fdeef1}
 .guide-kicker{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);flex-wrap:wrap}
 .guide-kicker .mins{font-size:var(--t-sm);color:var(--muted);background:#fff8ec;border:1px solid #f0d9ae;border-radius:999px;padding:4px 12px}
+
+/* Kimi/Grok round 2026-12-28: less first-screen density, prominent CTA,
+   plain-language risk levels, guided empty states. */
+.hero{margin-bottom:var(--s5)} .wrap{padding-top:var(--s6)}
+h1{font-size:clamp(32px,5.4vw,50px);margin-bottom:var(--s4)}
+.lede{font-size:17px;margin-bottom:var(--s4)}
+.hero-cta{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center;margin:0 0 var(--s5)}
+.hero-cta .btn.primary{font-size:18px;padding:16px 32px;border-radius:16px;box-shadow:0 12px 30px rgba(36,86,214,.35)}
+.hero-cta .note{color:var(--muted);font-size:var(--t-sm)}
+.stats{gap:var(--s2);margin-bottom:var(--s3)} .stat{padding:8px 14px;display:flex;gap:8px;align-items:baseline}
+.stat b{font-size:18px;display:inline} .stat span{font-size:13px}
+.trust{margin:0 0 var(--s4);font-size:13px} .trust span{box-shadow:none}
+.journey{padding:var(--s3)} .journey li{padding:8px}
+.risk-meter{display:flex;gap:4px;margin-top:10px}.risk-meter i{height:6px;flex:1;border-radius:99px;background:#e3e6ec}
+.risk-meter i.on{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.empty-cta{border:1.5px dashed #b9ccf5;background:#f7f9ff;border-radius:16px;padding:var(--s5);text-align:center;margin:0 0 var(--s4)}
+.empty-cta p{color:var(--muted);margin:0 0 var(--s3)}
+@media(max-width:560px){.hero-cta .btn.primary,.nav .btn.primary{width:100%}}
 </style>
 <script type="module" src="site.js"></script>
 </head>
@@ -244,12 +262,13 @@ body[data-view="2"] .viewbar,body[data-view="3"] .viewbar,body[data-view="4"] .v
  <div class="hero"><p class="badge rise">● Local-first · zero-upload · 4 agents</p>
  <h1 class="rise2"><span class="shimmer">ShareShield Gate<br>Nothing leaves your browser <span class="underline-hand">unchecked.<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15 C 70 6, 150 20, 296 10"/></svg></span></span></h1>
  <p class="lede rise3">Scan a screenshot on this device, pick who will receive it, then let four agents review only redacted metadata — types &amp; counts, never pixels, never plaintext secrets.</p>
+ <div class="hero-cta rise3"><button type="button" class="btn primary" data-scroll-step1>Start: check my screenshot →</button><span class="note">~1 minute · stays on this device</span></div>
  <div class="stats rise3" aria-label="Honest evaluation numbers">
   <div class="stat"><b><span data-count="94.4">0</span>%</b><span>supported-class recall (85/90)</span></div>
   <div class="stat"><b><span data-count="85">0</span>%</b><span>recall including addresses</span></div>
   <div class="stat"><b>0</b><span>uploads of your screenshot</span></div>
  </div>
- <p class="trust rise3"><span>Screenshot never uploads</span><span>Agents see counts only</span><span>No third-party scripts</span><span>Export needs your OK</span></p>
+ <p class="trust rise3"><span>Screenshot never uploads</span><span>Agents see counts only</span></p>
 
  <svg class="wave" viewBox="0 0 880 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 11 Q 55 0 110 11 T 220 11 T 330 11 T 440 11 T 550 11 T 660 11 T 770 11 T 880 11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
 </div>
@@ -267,19 +286,19 @@ body[data-view="2"] .viewbar,body[data-view="3"] .viewbar,body[data-view="4"] .v
   <div class="guide-kicker"><h2 id="s1h">Who will see this screenshot?</h2><span class="mins">~1 minute · nothing uploads</span></div>
   <p class="sub">Same screenshot, different risk. Start with the audience — everything after adapts to it.</p>
   <ol class="journey" aria-label="How it works">
-   <li class="now"><span class="dot">1</span><div class="jbody"><b>Pick who receives it <span class="here">You are here</span></b><p>Choose a scenario below. Public is strictest; internal is standard.</p><div class="proof"><span>Public ×1.5 risk</span><span>Internal ×0.5 risk</span></div></div></li>
+   <li class="now"><span class="dot">1</span><div class="jbody"><b>Pick who receives it <span class="here">You are here</span></b><p>Choose a scenario below. Public is strictest; internal is standard.</p><div class="proof"><span>Public = highest risk</span><span>Internal = lower risk</span></div></div></li>
    <li><span class="dot">2</span><div class="jbody"><b>Scan it on this device <span class="next">Next</span></b><p>OCR runs locally in your browser. The image never leaves.</p><div class="proof"><span>0 uploads</span><span>No third-party scripts</span></div></div></li>
    <li><span class="dot">3</span><div class="jbody"><b>Agents judge counts, not content <span class="next">Then</span></b><p>Four agents see types &amp; totals only — values are discarded first.</p><div class="proof"><span class="mono">phone: 1</span><span class="gone">138••••0000</span><span class="gone">screenshot pixels</span></div></div></li>
   </ol>
   <div class="templates" role="group" aria-label="Choose a scenario template">
    <button type="button" class="template" data-audience="public forum" data-name="Public post" data-scenario="public" data-coeff="1.5" aria-pressed="true">
-    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></span><b>Public post</b><span>Forum, blog, issue tracker — anyone can save it forever.</span><span class="strict">Strictest · risk ×1.5</span></button>
+    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></span><b>Public post</b><span>Forum, blog, issue tracker — anyone can save it forever.</span><span class="strict">Highest risk — anyone can keep it</span><span class="risk-meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></button>
    <button type="button" class="template" data-audience="public forum" data-name="Social share" data-scenario="social" data-coeff="1" aria-pressed="false">
-    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><b>Social share</b><span>Moments, X, group chats that leak. Treat as public.</span><span class="strict">Strictest · risk ×1.0</span></button>
+    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><b>Social share</b><span>Moments, X, group chats that leak. Treat as public.</span><span class="strict">High risk — screenshots travel</span><span class="risk-meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></button>
    <button type="button" class="template" data-audience="external vendor" data-name="External vendor" data-scenario="vendor" data-coeff="0.8" aria-pressed="false">
-    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M2.5 21h19M8 7h2m-2 4h2m-2 4h2m4-8h.01M16 11h.01M16 15h.01"/></svg></span><b>External vendor</b><span>Support ticket or supplier — outside your org, some trust.</span><span class="strict">Strict · risk ×0.8</span></button>
+    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M2.5 21h19M8 7h2m-2 4h2m-2 4h2m4-8h.01M16 11h.01M16 15h.01"/></svg></span><b>External vendor</b><span>Support ticket or supplier — outside your org, some trust.</span><span class="strict">Medium risk — outside your org</span><span class="risk-meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span></button>
    <button type="button" class="template" data-audience="internal colleague" data-name="Internal colleague" data-scenario="internal" data-coeff="0.5" aria-pressed="false">
-    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.2 2.7-5 5.5-5s4.9 1.8 5.5 5M16 5.4a3.2 3.2 0 0 1 0 5.9M17.8 15.3c1.5.7 2.4 2.2 2.7 4.7"/></svg></span><b>Internal colleague</b><span>Teammate on work tools — still hide secrets &amp; credentials.</span><span class="strict">Standard · risk ×0.5</span></button>
+    <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.2 2.7-5 5.5-5s4.9 1.8 5.5 5M16 5.4a3.2 3.2 0 0 1 0 5.9M17.8 15.3c1.5.7 2.4 2.2 2.7 4.7"/></svg></span><b>Internal colleague</b><span>Teammate on work tools — still hide secrets &amp; credentials.</span><span class="strict">Lower risk — trusted teammates</span><span class="risk-meter" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span></button>
   </div>
   <p class="sub" id="scenario-note" role="status">Selected: Public post (strictest). Hide every identifier.</p>
   <div class="nav"><span></span><button type="button" class="btn primary" data-next="2">Scan my screenshot locally →</button></div>
@@ -316,9 +335,10 @@ body[data-view="2"] .viewbar,body[data-view="3"] .viewbar,body[data-view="4"] .v
     <p class="risk-grade" id="risk-grade">Not scanned yet</p>
     <p class="risk-verdict" id="risk-verdict">Run the local scan and this score estimates how much this screenshot could leak to the chosen audience.</p>
     <div class="risk-breakdown" id="risk-breakdown"></div>
-    <p class="risk-formula">Score = min(100, (type weights + combination penalties) × scenario). Weights: secret 40 · card 30 · ID 25 · phone/email 15 · order 5. Combinations that can be cross-referenced (e.g. phone + order) add extra. Switching scenario in step 1 rescales the score.</p>
+    <p class="risk-formula">Secrets and IDs count most; combinations that can be cross-referenced (e.g. phone + order) add extra. A wider audience raises the score — switching scenario in step 1 rescales it.</p>
    </div>
   </div>
+  <div class="empty-cta" id="empty-cta"><p><strong>Nothing here yet.</strong> Run the local scan first — your risk score and counts will appear here.</p><button type="button" class="btn primary" data-next="2">Go scan my screenshot →</button></div>
   <div class="chips" id="chips"><span class="chip empty">No scan yet — go back to step 2 and run the local scan</span></div>
   <label hidden>Audience <select id="audience">
    <option>public forum</option><option>external vendor</option><option>internal colleague</option>
@@ -379,6 +399,7 @@ addEventListener('hashchange',()=>{
  const m=location.hash.match(/^#step-([1-4])$/);
  if(m&&+m[1]!==currentStep)renderStep(+m[1]);
 });
+document.querySelectorAll('[data-scroll-step1]').forEach(b=>b.onclick=()=>{goStep(1);document.querySelector('[data-step="1"]').scrollIntoView({behavior:'smooth'});});
 document.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>goStep(+b.dataset.next));
 tabs.forEach(t=>t.onclick=()=>goStep(+t.dataset.goto));
 {const m=location.hash.match(/^#step-([1-4])$/);renderStep(m?+m[1]:1);}
@@ -441,7 +462,7 @@ function renderRisk(risk,found){
  ring.style.setProperty('--p',risk.score);ring.style.setProperty('--c',color);
  document.getElementById('risk-score').textContent=risk.score;
  const gradeEl=document.getElementById('risk-grade');
- gradeEl.textContent=risk.grade+' risk · '+currentScenario.name+' (×'+currentScenario.coeff+')';
+ gradeEl.textContent=risk.grade+' risk · '+currentScenario.name;
  gradeEl.style.color=color;
  document.getElementById('risk-verdict').textContent=
   Object.keys(found).length?verdict:'Nothing detected — score 0 is not proof of safety. OCR can miss things; eyeball it before sharing.';
@@ -449,7 +470,7 @@ function renderRisk(risk,found){
   risk.parts.map(p=>`<span${p.combo?' class="combo"':''}>${p.label}</span>`).join('')+
   (risk.parts.length?`<span>(${risk.base}${risk.comboPts?' + '+risk.comboPts+' combo':''}) × ${currentScenario.coeff} = ${risk.score}</span>`:'');
 }
-function publishSummary(found){
+function publishSummary(found){const ec=document.getElementById('empty-cta');if(ec)ec.style.display='none';
  const risk=computeRisk(found);renderRisk(risk,found);
  window.__scanSummary={audience:document.getElementById('audience').value,scenario:currentScenario.key,found,total:Object.values(found).reduce((a,b)=>a+b,0),risk_score:risk.score,risk_grade:risk.grade,note:"metadata only; values discarded"};
  document.getElementById('summary').textContent=JSON.stringify(window.__scanSummary,null,2);
