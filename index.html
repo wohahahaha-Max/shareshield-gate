@@ -23,7 +23,7 @@
  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;
  --t-xs:12px;--t-sm:14px;--t-base:16px;--t-lg:20px;--t-xl:28px;--t-2xl:40px;
  --bg:#ffffff;--surface:#ffffff;--surface2:#f6f7f9;
- --border:#e3e6ec;--text:#161a22;--muted:#5f6878;--accent:#2456d6;--accent2:#7c5cd6;--warn:#9a6206;--danger:#c22e4a;
+ --border:#e3e6ec;--text:#161a22;--muted:#4b5568;--accent:#1d4fc4;--accent2:#6d4bc2;--warn:#7c4d00;--danger:#b01e3c;
  --r:16px;--maxw:880px;
 }
 *{box-sizing:border-box}
@@ -162,6 +162,30 @@ body::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;opa
 .drop{border-radius:24px 19px 26px 20px;background:radial-gradient(120% 140% at 50% 0%,#ffffff,#f2f6ff)}
 footer{border-top:0;position:relative;padding-top:var(--s6)}
 footer::before{content:"";position:absolute;top:0;left:0;right:0;border-top:2px dashed rgba(124,92,214,.35)}
+/* UX checklist (2026-12-28): status visible, one primary per screen,
+   empty/loading/error states, >=44px touch targets, AA contrast. */
+.statusbar{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin:0 0 var(--s4);font-size:var(--t-sm);color:var(--muted)}
+.statusbar .pill{background:#eef3ff;border:1px solid #b9ccf5;color:#173a7d;border-radius:999px;padding:6px 12px;font-weight:650}
+.statusbar .pill.scan-state{background:#f6f7f9;border-color:var(--border);color:var(--text)}
+.statusbar .pill.scan-state.done{background:#e7f6ee;border-color:#9fd3b4;color:#145c37}
+.statusbar .pill.scan-state.error{background:#fdeef1;border-color:#f0b6c2;color:#8c1630}
+.btn,.progress button,.template,summary,footer nav a{min-height:44px}
+.btn{min-height:48px;padding:12px var(--s5)}
+.btn.small{min-height:44px;padding:10px var(--s4)}
+.btn.primary{font-size:17px;padding:14px 28px}
+.nav .btn.primary{margin-left:auto}
+footer nav a{display:inline-flex;align-items:center;padding:6px 2px}
+summary{display:flex;align-items:center}
+#shot{min-height:44px;font:inherit;max-width:100%}
+.drop .empty-hint{color:var(--muted)}
+#ocr-status{border-radius:12px;padding:0}
+#ocr-status:not(:empty){padding:10px 14px;background:#eef3ff;color:#173a7d;border:1px solid #b9ccf5}
+#ocr-status.error{background:#fdeef1;color:#8c1630;border-color:#f0b6c2}
+#ocr-status.done{background:#e7f6ee;color:#145c37;border-color:#9fd3b4}
+#ocr-status.loading::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid #b9ccf5;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.chip.empty{border-style:dashed;color:var(--muted)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script type="module" src="site.js"></script>
@@ -195,6 +219,7 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;border-top:2px 
   <button type="button" data-goto="3"><b>3 · Review summary</b>Metadata only</button>
   <button type="button" data-goto="4"><b>4 · Ask Gatekeeper</b>Four agents check</button>
  </nav>
+ <p class="statusbar" role="status" aria-live="polite"><span class="pill" id="step-state">Step 1 of 4 · Choose scenario</span><span class="pill scan-state" id="scan-state">Not scanned yet</span><span id="status-hint">Pick who receives it, then scan locally.</span></p>
 
  <!-- Step 1: onboarding + scenario/template picker -->
  <section class="panel active" data-step="1" aria-labelledby="s1h">
@@ -216,7 +241,7 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;border-top:2px 
     <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.2 2.7-5 5.5-5s4.9 1.8 5.5 5M16 5.4a3.2 3.2 0 0 1 0 5.9M17.8 15.3c1.5.7 2.4 2.2 2.7 4.7"/></svg></span><b>Internal colleague</b><span>Teammate on work tools — still hide secrets &amp; credentials.</span><span class="strict">Standard · risk ×0.5</span></button>
   </div>
   <p class="sub" id="scenario-note" role="status">Selected: Public post (strictest). Hide every identifier.</p>
-  <div class="nav"><span></span><button type="button" class="btn" data-next="2">Scan my screenshot locally →</button></div>
+  <div class="nav"><span></span><button type="button" class="btn primary" data-next="2">Scan my screenshot locally →</button></div>
  </section>
 
  <!-- Step 2: local scan -->
@@ -225,19 +250,19 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;border-top:2px 
   <p class="sub warn">Your screenshot is read here by a self-hosted OCR engine (first scan downloads ~8.5MB from this site, then cached). The image and its text are never uploaded, and this page loads no third-party scripts. Never paste a secret into the chat either.</p>
   <div class="drop" id="drop">
    <strong>Drop a screenshot here, or choose a file</strong>
-   <p>PNG / JPG from your device — preview stays in this browser.</p>
+   <p class="empty-hint" id="drop-hint">No screenshot chosen yet. PNG / JPG from your device — preview stays in this browser.</p>
    <input type="file" id="shot" accept="image/*">
-   <p><button type="button" class="btn" id="scan-shot" disabled>Scan this screenshot on my device</button></p>
+   <p><button type="button" class="btn primary" id="scan-shot" disabled>Scan this screenshot on my device</button></p>
    <img id="shot-preview" alt="Your screenshot, shown only in this browser">
   </div>
-  <p id="ocr-status" role="status"></p>
+  <p id="ocr-status" role="status" aria-live="polite"></p>
   <details><summary>No screenshot handy? Scan fictional text instead</summary>
    <textarea id="input" placeholder="Fictional example: call 13800000000, mail a@example.com"></textarea>
    <p><button type="button" class="btn ghost small" id="fill-example">Fill a fictional example</button>
    <button type="button" class="btn small" id="scan">Scan text locally</button></p>
   </details>
   <div class="nav"><button type="button" class="btn ghost" data-next="1">← Scenario</button>
-  <button type="button" class="btn" data-next="3">Review what agents see →</button></div>
+  <button type="button" class="btn primary" data-next="3">Review what agents see →</button></div>
  </section>
 
  <!-- Step 3: review -->
@@ -253,13 +278,13 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;border-top:2px 
     <p class="risk-formula">Score = min(100, (type weights + combination penalties) × scenario). Weights: secret 40 · card 30 · ID 25 · phone/email 15 · order 5. Combinations that can be cross-referenced (e.g. phone + order) add extra. Switching scenario in step 1 rescales the score.</p>
    </div>
   </div>
-  <div class="chips" id="chips"><span class="chip">No scan yet — go back to step 2</span></div>
+  <div class="chips" id="chips"><span class="chip empty">No scan yet — go back to step 2 and run the local scan</span></div>
   <label hidden>Audience <select id="audience">
    <option>public forum</option><option>external vendor</option><option>internal colleague</option>
   </select></label>
   <pre id="summary">No scan yet.</pre>
   <div class="nav"><button type="button" class="btn ghost" data-next="2">← Scan again</button>
-  <button type="button" class="btn" data-next="4">Ask the Gatekeeper →</button></div>
+  <button type="button" class="btn primary" data-next="4">Ask the Gatekeeper →</button></div>
  </section>
 
  <!-- Step 4: agents -->
@@ -288,7 +313,11 @@ footer::before{content:"";position:absolute;top:0;left:0;right:0;border-top:2px 
 <script>
 // --- multi-step navigation (one panel at a time) ---
 const panels=[...document.querySelectorAll('.panel')],tabs=[...document.querySelectorAll('[data-goto]')];
+const STEP_LABELS={1:'Choose scenario',2:'Local scan',3:'Review summary',4:'Ask Gatekeeper'};
+const STEP_HINTS={1:'Pick who receives it, then scan locally.',2:'Choose a screenshot — the scan button is the main action here.',3:'Check the risk score and counts before asking the agents.',4:'Ask the Gatekeeper; agents only see the redacted summary.'};
 function goStep(n){
+ document.getElementById('step-state').textContent='Step '+n+' of 4 · '+STEP_LABELS[n];
+ document.getElementById('status-hint').textContent=STEP_HINTS[n];
  panels.forEach(p=>p.classList.toggle('active',+p.dataset.step===n));
  tabs.forEach(t=>{const s=+t.dataset.goto;t.toggleAttribute('aria-current',s===n);if(s===n)t.setAttribute('aria-current','step');t.classList.toggle('done',s<n);});
  window.scrollTo({top:0,behavior:'smooth'});
@@ -345,10 +374,10 @@ function computeRisk(found){
  const grade=score>=80?'Critical':score>=50?'High':score>=20?'Caution':'Low';
  return {score,grade,base,comboPts,parts};
 }
-const RISK_STYLE={Low:['#2e9e6b','Little detected for this audience. Not a guarantee — OCR can miss things, so still eyeball it.'],
- Caution:['#d99a16','Some identifiers would leak to this audience. Redact them before sending.'],
- High:['#e06c2b','Serious identifiers would leak. Do not send this as-is — redact first.'],
- Critical:['#c22e4a','This could hand over credentials or identity. Do not send it; redact and re-scan.']};
+const RISK_STYLE={Low:['#1f7a4d','Little detected for this audience. Not a guarantee — OCR can miss things, so still eyeball it.'],
+ Caution:['#8a5f00','Some identifiers would leak to this audience. Redact them before sending.'],
+ High:['#b34d12','Serious identifiers would leak. Do not send this as-is — redact first.'],
+ Critical:['#b01e3c','This could hand over credentials or identity. Do not send it; redact and re-scan.']};
 function renderRisk(risk,found){
  const ring=document.getElementById('risk-ring'),[color,verdict]=RISK_STYLE[risk.grade];
  ring.style.setProperty('--p',risk.score);ring.style.setProperty('--c',color);
@@ -366,16 +395,23 @@ function publishSummary(found){
  const risk=computeRisk(found);renderRisk(risk,found);
  window.__scanSummary={audience:document.getElementById('audience').value,scenario:currentScenario.key,found,total:Object.values(found).reduce((a,b)=>a+b,0),risk_score:risk.score,risk_grade:risk.grade,note:"metadata only; values discarded"};
  document.getElementById('summary').textContent=JSON.stringify(window.__scanSummary,null,2);
+ const ss=document.getElementById('scan-state');ss.className='pill scan-state done';
+ ss.textContent='Scanned · '+risk.grade+' risk '+risk.score+'/100 · '+currentScenario.name;
  const chips=document.getElementById('chips'),entries=Object.entries(found);
  chips.innerHTML=entries.length?entries.map(([k,v])=>`<span class="chip"><b>${k}</b> × ${v}</span>`).join('')
-  :'<span class="chip">Nothing detected — still eyeball it before sharing</span>';
+  :'<span class="chip empty">Nothing detected — still eyeball it before sharing</span>';
 }
 function countPatterns(text){
  const found={};
  for(const [type,re] of patterns){re.lastIndex=0;const m=text.match(re);if(m)found[type]=m.length;}
  return found;
 }
-document.getElementById('scan').onclick=()=>{publishSummary(countPatterns(document.getElementById('input').value));goStep(3);};
+document.getElementById('scan').onclick=()=>{
+ const v=document.getElementById('input').value.trim();
+ if(!v){ocrStatus.className='error';ocrStatus.textContent='Nothing to scan yet — paste fictional text or fill the example first.';document.getElementById('input').focus();return;}
+ ocrStatus.className='done';ocrStatus.textContent='Text scan done locally. Only types and counts go to step 3.';
+ publishSummary(countPatterns(v));goStep(3);
+};
 document.getElementById('fill-example').onclick=()=>{
  document.getElementById('input').value='Fictional demo — call 13800000000, mail demo@example.com, order: DEMO123456, token sk-demo12345678';
 };
@@ -388,8 +424,20 @@ const shotEl=document.getElementById('shot'),scanShotBtn=document.getElementById
 const ocrStatus=document.getElementById('ocr-status'),preview=document.getElementById('shot-preview'),drop=document.getElementById('drop');
 let shotFile=null,ocrWorker=null;
 function setShot(file){
+ if(file&&!/^image\//.test(file.type)){
+  shotFile=null;scanShotBtn.disabled=true;preview.style.display='none';
+  ocrStatus.className='error';ocrStatus.textContent='That file is not an image. Choose a PNG or JPG screenshot instead.';
+  document.getElementById('drop-hint').textContent='No screenshot chosen yet. PNG / JPG from your device — preview stays in this browser.';
+  return;
+ }
  shotFile=file||null;scanShotBtn.disabled=!shotFile;
- if(shotFile){preview.src=URL.createObjectURL(shotFile);preview.style.display='block';}
+ if(shotFile){preview.src=URL.createObjectURL(shotFile);preview.style.display='block';
+  ocrStatus.className='';ocrStatus.textContent='Screenshot ready. Press “Scan this screenshot on my device” — it stays in this browser.';
+  document.getElementById('drop-hint').textContent='Chosen: '+shotFile.name+' — preview below, still only in this browser.';
+ }else{
+  preview.style.display='none';
+  document.getElementById('drop-hint').textContent='No screenshot chosen yet. PNG / JPG from your device — preview stays in this browser.';
+ }
 }
 shotEl.onchange=()=>setShot(shotEl.files[0]);
 ['dragover','dragenter'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('drag');}));
@@ -403,7 +451,7 @@ function loadScript(src){
 }
 scanShotBtn.onclick=async()=>{
  if(!shotFile)return;
- scanShotBtn.disabled=true;
+ scanShotBtn.disabled=true;scanShotBtn.textContent='Scanning on this device…';ocrStatus.className='loading';
  try{
   const base=new URL('ocr/',location.href).href;
   if(!window.Tesseract){
@@ -422,11 +470,11 @@ scanShotBtn.onclick=async()=>{
   ocrStatus.textContent='Reading your screenshot on this device…';
   const {data}=await ocrWorker.recognize(shotFile);
   publishSummary(countPatterns(data.text||''));
-  ocrStatus.textContent='Scan done. Only the types and counts in step 3 can reach the agents — the screenshot and its text stay here.';
+  ocrStatus.className='done';ocrStatus.textContent='Scan done. Only the types and counts in step 3 can reach the agents — the screenshot and its text stay here.';
   goStep(3);
  }catch(err){
-  ocrStatus.textContent='OCR failed ('+(err&&err.message||err)+'). The text scan above still works.';
- }finally{scanShotBtn.disabled=!shotFile;}
+  ocrStatus.className='error';const ss=document.getElementById('scan-state');ss.className='pill scan-state error';ss.textContent='Scan failed — try again or use text scan';ocrStatus.textContent='OCR failed. Nothing was uploaded. Try again, or use the fictional-text scan below. Detail: '+(err&&err.message||err);
+ }finally{scanShotBtn.disabled=!shotFile;scanShotBtn.textContent='Scan this screenshot on my device';}
 };
 </script>
 </body>
