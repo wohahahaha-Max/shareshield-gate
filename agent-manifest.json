@@ -23,11 +23,13 @@
     "mock": true,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "https://kongxing.cv"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "No peer calls yet. Cross-site demo site planned by 2027-01-03, consent-gated."
+    "note": "Cross-site demo live: Gate Ticket Demo on kongxing.cv/gate-ticket/ may ask this network with counts only, after visitor agreement there and on the runtime consent card. This network itself initiates no peer calls."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
